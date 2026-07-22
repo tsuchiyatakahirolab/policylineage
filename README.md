@@ -8,7 +8,7 @@
 > **From policy text to provable action across every dependent data and AI asset.**
 
 PolicyLineage is an evidence-first regulatory compiler for DataHub. It turns a new
-policy notice into atomic, testable rules; intersects those rules with live metadata
+supported policy pack into atomic, testable rules; intersects those rules with live metadata
 and multi-hop lineage; separates exposure from evidence confidence; and prepares
 human-approved governance actions that write the decision back to DataHub.
 
@@ -43,7 +43,8 @@ capabilities as the organization graph and adds a missing policy decision layer:
 - **Three graphs, one verdict:** policy obligations, organizational lineage, and decision evidence.
 - **Falsifiable by design:** supporting evidence and exception/counter-evidence remain visible.
 - **Deterministic gate:** an LLM may extract proposed rules; a testable rule engine owns the verdict.
-- **Two scores, never conflated:** operational exposure and evidentiary confidence are separate.
+- **Two heuristic indexes, never conflated:** operational impact priority and evidentiary
+  coverage are separate, inspectable aids—not probabilities or legal conclusions.
 - **Closed-loop governance:** proposed tags, structured properties, and a decision document
   return to DataHub after explicit human approval.
 - **Time-aware:** policy, asset, and decision versions produce a digestible evidence bundle that
@@ -55,6 +56,10 @@ The repository already contains a zero-secret synthetic scenario, **Operation Ki
 It models controlled quantum research data flowing through a feature table and ML model
 into an externally accessible collaboration job. A synthetic notice includes both a
 restriction and a possible fundamental-research exception.
+
+The hackathon release deliberately ships one audited deterministic policy pack. It is
+not presented as general-purpose legal-language extraction; additional expert-labeled
+packs are part of the post-hackathon product path.
 
 Run it:
 
@@ -91,7 +96,7 @@ uv run pytest
 uv run policylineage-evaluate --output examples/evaluation-report.json
 ```
 
-The included 13-case expert-designed synthetic gold set currently records 100% verdict
+The included 14-case expert-designed synthetic regression set currently records 100% verdict
 accuracy, affected-asset precision and recall, exception handling, replay stability,
 incomplete-graph safe routing, approval gating, and identity-attribute invariance. These
 measure the deterministic compiler boundary; they are not claims of legal accuracy.
@@ -100,6 +105,10 @@ The deterministic fallback makes the judge experience reliable. A real DataHub 1
 seed, official Streamable HTTP MCP client, explicit partial-graph handling, digest-bound
 human approval, typed metadata writeback, and durable idempotency ledger are also
 implemented. Follow the [live DataHub setup](docs/datahub-setup.md).
+
+Live DataHub mode additionally requires an API bearer token and a server-derived
+approver identity. The public synthetic rehearsal remains credential-free and cannot
+mutate a catalog.
 
 The manual **Live DataHub integration** GitHub workflow starts DataHub Core in Docker,
 seeds the scenario, launches the official MCP server, performs approved writeback, and

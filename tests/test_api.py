@@ -116,6 +116,8 @@ def test_live_approval_refuses_stale_datahub_context(monkeypatch) -> None:
     monkeypatch.setenv("POLICYLINEAGE_CATALOG_MODE", "datahub")
     monkeypatch.setenv("POLICYLINEAGE_WRITEBACK_ENABLED", "true")
     monkeypatch.setenv("POLICYLINEAGE_APPROVAL_SECRET", "test-secret")
+    monkeypatch.setenv("POLICYLINEAGE_API_TOKEN", "test-api-token")
+    monkeypatch.setenv("POLICYLINEAGE_APPROVER_ID", "responsible.officer")
     monkeypatch.setenv("DATAHUB_MCP_URL", "http://synthetic.invalid/mcp")
 
     @asynccontextmanager
@@ -135,11 +137,25 @@ def test_live_approval_refuses_stale_datahub_context(monkeypatch) -> None:
             "digest": prior["digest"],
             "approval_secret": "test-secret",
         },
+        headers={"Authorization": "Bearer test-api-token"},
     )
 
     assert response.status_code == 409
     assert "Evidence bundle is stale" in response.json()["detail"]
     assert get_store().writeback(prior["digest"]) is None
+
+
+def test_live_datahub_mode_requires_bearer_authentication(monkeypatch) -> None:
+    monkeypatch.setenv("POLICYLINEAGE_CATALOG_MODE", "datahub")
+    monkeypatch.setenv("POLICYLINEAGE_API_TOKEN", "test-api-token")
+
+    response = client.post(
+        "/api/analyze",
+        json={"query": "/q *", "policy_text": "synthetic"},
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Live DataHub access denied"
 
 
 def test_approval_rejects_a_different_valid_digest() -> None:

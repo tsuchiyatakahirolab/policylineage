@@ -30,11 +30,11 @@ counter-evidence visible instead of producing an opaque “risk score.”
 
 PolicyLineage is an evidence-first regulatory compiler for DataHub. It:
 
-1. converts a policy notice into typed conditions, path conditions, exceptions, and
+1. converts its supported synthetic policy pack into typed conditions, path conditions, exceptions, and
    source-located evidence;
 2. searches DataHub and traverses multi-hop lineage to find the real affected datasets,
    jobs, dashboards, models, owners, and external surfaces;
-3. keeps operational exposure separate from evidence confidence;
+3. keeps a heuristic impact-priority index separate from an evidence-coverage index;
 4. produces a deterministic `ALLOW`, `REVIEW`, or `BLOCK` decision and a SHA-256 evidence
    bundle;
 5. proposes DataHub tags, structured properties, and a related decision document;
@@ -63,6 +63,8 @@ decision to `ALLOW` and supersedes the old evidence bundle.
   predicates, traverses cycles safely, and fails closed when the graph is incomplete.
 - A SQLite audit ledger reserves each digest once, records approvals and write results,
   links superseded decisions, and prevents blind mutation replay.
+- Live DataHub routes require bearer authentication; the approver identity comes from
+  trusted server configuration rather than the request body.
 - The build-free HTML/CSS/JavaScript UI keeps the public fallback reliable and exposes
   policy mapping, context calls, graph coverage, evidence, exact digest, and downloadable
   JSON.
@@ -99,15 +101,17 @@ same as “no dependencies exist,” so an incomplete graph can never silently p
   six governed entities, all three approved mutation tools successful, and post-write
   tag plus structured-property verification.
 - Approval-bound, idempotent writeback with stale-context rejection.
-- 13-case expert-designed synthetic benchmark with 1.00 verdict accuracy,
+- 14-case expert-designed synthetic regression benchmark with 1.00 verdict accuracy,
   affected-asset precision/recall, exception accuracy, replay stability, approval-gate
   rate, incomplete-graph safe routing, and identity-attribute invariance.
-- 37 executable tests and 83% Python coverage at the current submission checkpoint.
+- 45 executable tests pass with 83% Python coverage at this audited checkpoint.
 - A validated reusable `auditable-data-change` Agent Skill submitted as upstream
   [DataHub Skills PR #45](https://github.com/datahub-project/datahub-skills/pull/45).
 
 These benchmark results validate the published synthetic fixtures and compiler boundary;
 they are not claims of legal accuracy.
+The two displayed indexes are transparent heuristics for review prioritization and
+evidence coverage, not calibrated probabilities.
 
 ## What we learned
 

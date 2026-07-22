@@ -12,6 +12,7 @@ def test_gold_set_covers_at_least_twelve_expert_designed_cases() -> None:
         "incomplete_graph",
         "graph_safety",
         "fairness_guard",
+        "temporal_boundary",
     }
 
 
@@ -26,3 +27,10 @@ def test_gold_set_meets_published_submission_targets() -> None:
     assert metrics["approval_gate_rate"] == 1.0
     assert metrics["incomplete_graph_safe_route_rate"] == 1.0
     assert metrics["identity_attribute_invariance"] == 1.0
+
+
+def test_approval_metric_detects_mutation_not_just_boolean_flags() -> None:
+    report = evaluate()
+
+    assert all(case["writes_approval_gated"] for case in report["cases"])
+    assert all(case["actual_urns"] == sorted(case["actual_urns"]) for case in report["cases"])

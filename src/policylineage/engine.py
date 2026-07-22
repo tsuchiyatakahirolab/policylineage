@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import defaultdict, deque
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from policylineage.domain import (
@@ -23,6 +23,7 @@ STATUS_WEIGHT = {
     DecisionStatus.REVIEW: 1,
     DecisionStatus.BLOCK: 2,
 }
+DECISION_CONTRACT_VERSION = "policylineage.decision.v2"
 
 
 class PolicyCompiler:
@@ -38,8 +39,10 @@ class PolicyCompiler:
         rules: list[PolicyRule],
         evidence: list[EvidenceItem],
         catalog: CatalogSnapshot,
+        as_of: date | None = None,
     ) -> DecisionBundle:
-        findings = self._evaluate_rules(rules, catalog)
+        decision_date = as_of or catalog.observed_at.date()
+        findings = self._evaluate_rules(rules, catalog, as_of=decision_date)
         exposures = self._trace_exposure(findings, catalog)
         affected_urns = {item.affected_urn for item in exposures}
         affected_assets = [asset for asset in catalog.assets if asset.urn in affected_urns]
@@ -60,22 +63,16 @@ class PolicyCompiler:
         ]
         confidence = self._evidence_confidence(supporting, challenging)
         exposure_score = self._exposure_score(affected_assets, exposures, status)
-        semantic_payload = {
+        context_payload = {
+            "as_of": decision_date,
             "rules": rules,
             "evidence": [
                 item.model_dump(mode="json", exclude={"retrieved_at"}) for item in relevant_evidence
             ],
             "catalog": catalog.model_dump(mode="json", exclude={"observed_at", "context_calls"}),
-            "status": status,
-            "findings": findings,
-            "exposures": exposures,
-            "evidence_confidence": confidence,
-            "exposure_score": exposure_score,
-            "graph_complete": catalog.complete,
-            "graph_warnings": catalog.warnings,
         }
-        digest = DecisionBundle.digest_payload(semantic_payload)
-        decision_id = f"pl-{digest.removeprefix('sha256:')[:12]}"
+        context_digest = DecisionBundle.digest_payload(context_payload)
+        decision_id = f"pl-{context_digest.removeprefix('sha256:')[:12]}"
         generated_at = datetime.now(UTC)
         writeback = self._writeback_plan(
             decision_id=decision_id,
@@ -84,25 +81,36 @@ class PolicyCompiler:
             affected_assets=affected_assets,
         )
         policy_title = rules[0].title if rules else "No applicable policy"
-        return DecisionBundle(
-            id=decision_id,
-            status=status,
-            generated_at=generated_at,
-            policy_title=policy_title,
-            findings=findings,
-            exposures=exposures,
-            affected_assets=affected_assets,
-            supporting_evidence=supporting,
-            challenging_evidence=challenging,
-            evidence_confidence=confidence,
-            exposure_score=exposure_score,
-            graph_complete=catalog.complete,
-            graph_warnings=catalog.warnings,
-            writeback_plan=writeback,
-            digest=digest,
+        bundle_fields = {
+            "contract_version": DECISION_CONTRACT_VERSION,
+            "context_digest": context_digest,
+            "id": decision_id,
+            "status": status,
+            "generated_at": generated_at,
+            "policy_title": policy_title,
+            "findings": findings,
+            "exposures": exposures,
+            "affected_assets": affected_assets,
+            "supporting_evidence": supporting,
+            "challenging_evidence": challenging,
+            "evidence_confidence": confidence,
+            "exposure_score": exposure_score,
+            "graph_complete": catalog.complete,
+            "graph_warnings": catalog.warnings,
+            "writeback_plan": writeback,
+        }
+        unsigned = DecisionBundle(**bundle_fields, digest="sha256:pending")
+        return unsigned.model_copy(
+            update={"digest": DecisionBundle.digest_payload(unsigned.approval_payload())}
         )
 
-    def _evaluate_rules(self, rules: list[PolicyRule], catalog: CatalogSnapshot) -> list[Finding]:
+    def _evaluate_rules(
+        self,
+        rules: list[PolicyRule],
+        catalog: CatalogSnapshot,
+        *,
+        as_of: date,
+    ) -> list[Finding]:
         findings: list[Finding] = []
         for rule in rules:
             for asset in catalog.assets:
@@ -132,7 +140,15 @@ class PolicyCompiler:
                 ]
                 exception_state = "none"
                 status = rule.action
-                if rule.exceptions:
+                rationale = rule.rationale
+                if rule.effective_on > as_of:
+                    exception_state = "not_yet_effective"
+                    status = DecisionStatus.REVIEW
+                    rationale = (
+                        f"Rule becomes effective on {rule.effective_on.isoformat()}; "
+                        f"decision date is {as_of.isoformat()}. Re-evaluate before activation."
+                    )
+                elif rule.exceptions:
                     if len(exception_matches) == len(rule.exceptions):
                         exception_state = "satisfied"
                         status = DecisionStatus.REVIEW
@@ -145,7 +161,7 @@ class PolicyCompiler:
                         status=status,
                         matched_predicates=matched,
                         exception_state=exception_state,
-                        rationale=rule.rationale,
+                        rationale=rationale,
                     )
                 )
         return findings

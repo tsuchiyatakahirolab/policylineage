@@ -47,7 +47,7 @@
               <span class="source-badge">PRIMARY</span>
             </div>
             <div class="document-meta">
-              <span>ARCCN-2026</span><span>Effective 01 Aug 2026</span>
+              <span>ARCCN-2026</span><span>Effective 01 Jul 2026</span>
             </div>
             <textarea id="policy-text" spellcheck="false" aria-label="Policy source text"></textarea>
             <p class="disclaimer" id="disclaimer"></p>
@@ -85,8 +85,8 @@
               <p id="rationale" class="rationale"></p>
               <div class="metrics">
                 <div><strong id="affected-count">0</strong><span>Affected assets</span></div>
-                <div><strong id="exposure-score">0</strong><span>Exposure / 100</span></div>
-                <div><strong id="confidence">0%</strong><span>Evidence confidence</span></div>
+                <div><strong id="exposure-score">0</strong><span>Impact priority index / 100</span></div>
+                <div><strong id="confidence">0%</strong><span>Evidence coverage index</span></div>
                 <div><strong id="max-hops">0</strong><span>Lineage hops</span></div>
               </div>
               <button id="remediation-button" class="remediation-button hidden">
@@ -124,6 +124,10 @@
               </div>
               <p>Nothing mutates the catalog until a responsible human approves this exact evidence bundle.</p>
               <div id="writeback-list" class="writeback-list"></div>
+              <div id="live-auth" class="live-approval hidden">
+                <label for="api-token">Local live-API bearer token</label>
+                <input id="api-token" type="password" autocomplete="off" />
+              </div>
               <div id="live-approval" class="live-approval hidden">
                 <label for="approval-secret">Local writeback approval secret</label>
                 <input id="approval-secret" type="password" autocomplete="off" />

@@ -71,6 +71,7 @@ class CatalogSnapshot(BaseModel):
     assets: list[Asset]
     edges: list[LineageEdge]
     source: str = "demo"
+    collection_scope: dict[str, Any] = Field(default_factory=dict)
     complete: bool = True
     warnings: list[str] = Field(default_factory=list)
     observed_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
@@ -114,6 +115,8 @@ class WritebackAction(BaseModel):
 
 
 class DecisionBundle(BaseModel):
+    contract_version: str
+    context_digest: str
     id: str
     status: DecisionStatus
     generated_at: datetime
@@ -139,6 +142,22 @@ class DecisionBundle(BaseModel):
             default=str,
         )
         return f"sha256:{sha256(canonical.encode()).hexdigest()}"
+
+    def approval_payload(self) -> dict[str, Any]:
+        """Return every immutable field covered by responsible-officer approval."""
+
+        return self.model_dump(
+            mode="json",
+            exclude={
+                "digest": True,
+                "generated_at": True,
+                "supporting_evidence": {"__all__": {"retrieved_at"}},
+                "challenging_evidence": {"__all__": {"retrieved_at"}},
+            },
+        )
+
+    def has_valid_integrity(self) -> bool:
+        return self.digest == self.digest_payload(self.approval_payload())
 
 
 def _canonical_value(value: Any) -> Any:

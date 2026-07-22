@@ -12,6 +12,7 @@ ROOT = "urn:li:dataset:(urn:li:dataPlatform:s3,policylineage.pulse_sequences,PRO
 FEATURES = "urn:li:dataset:(urn:li:dataPlatform:snowflake,policylineage.quantum_features,PROD)"
 EXPORT_JOB = "urn:li:dataJob:(urn:li:dataFlow:(airflow,policylineage,PROD),partner_export)"
 DASHBOARD = "urn:li:dashboard:(looker,policylineage.collaboration_health)"
+HIDDEN_EXPORT = "urn:li:dataJob:(urn:li:dataFlow:(airflow,policylineage,PROD),hidden_export)"
 
 
 def entity(urn: str, name: str, kind: str, platform: str, **custom: str) -> dict[str, Any]:
@@ -52,12 +53,30 @@ ENTITIES = {
     FEATURES: entity(FEATURES, "quantum_features", "DATASET", "Snowflake"),
     EXPORT_JOB: entity(EXPORT_JOB, "partner_export", "DATA_JOB", "Airflow"),
     DASHBOARD: entity(DASHBOARD, "collaboration_health", "DASHBOARD", "Looker"),
+    HIDDEN_EXPORT: entity(
+        HIDDEN_EXPORT,
+        "hidden_export",
+        "DATA_JOB",
+        "Airflow",
+        external_access="true",
+    ),
 }
 
 
 class FakeSession:
-    def __init__(self, *, truncated: bool = False, tools: set[str] | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        truncated: bool = False,
+        search_truncated: bool = False,
+        hidden_beyond_horizon: bool = False,
+        missing_detail: str | None = None,
+        tools: set[str] | None = None,
+    ) -> None:
         self.truncated = truncated
+        self.search_truncated = search_truncated
+        self.hidden_beyond_horizon = hidden_beyond_horizon
+        self.missing_detail = missing_detail
         self.tools = tools or READ_TOOLS
         self.calls: list[tuple[str, dict[str, Any]]] = []
 
@@ -67,13 +86,17 @@ class FakeSession:
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
         self.calls.append((name, arguments))
         if name == "search":
-            return {"searchResults": [{"entity": ENTITIES[ROOT]}]}
+            return {
+                "hasMore": self.search_truncated,
+                "searchResults": [{"entity": ENTITIES[ROOT]}],
+            }
         if name == "get_lineage":
             current = arguments["urn"]
             downstream = {
                 ROOT: FEATURES,
                 FEATURES: EXPORT_JOB,
                 EXPORT_JOB: DASHBOARD,
+                DASHBOARD: HIDDEN_EXPORT if self.hidden_beyond_horizon else None,
             }.get(current)
             return {
                 "downstreams": {
@@ -99,7 +122,7 @@ class FakeSession:
                 }
             }
         if name == "get_entities":
-            return [ENTITIES[urn] for urn in arguments["urns"]]
+            return [ENTITIES[urn] for urn in arguments["urns"] if urn != self.missing_detail]
         raise AssertionError(f"Unexpected tool call: {name}")
 
 
@@ -123,6 +146,7 @@ async def test_collector_reads_real_mcp_shapes_into_catalog_snapshot() -> None:
     assert root.tags == ["ControlledTechnicalData"]
     assert [name for name, _ in session.calls] == [
         "search",
+        "get_lineage",
         "get_lineage",
         "get_lineage",
         "get_lineage",
@@ -156,6 +180,33 @@ async def test_truncated_lineage_is_explicitly_incomplete() -> None:
 
     assert snapshot.complete is False
     assert "truncated" in snapshot.warnings[0]
+
+
+@pytest.mark.anyio
+async def test_search_truncation_is_explicitly_incomplete() -> None:
+    snapshot = await DataHubContextCollector().collect(FakeSession(search_truncated=True))
+
+    assert snapshot.complete is False
+    assert any("Search response" in warning for warning in snapshot.warnings)
+
+
+@pytest.mark.anyio
+async def test_descendant_beyond_max_hops_is_not_silently_ignored() -> None:
+    snapshot = await DataHubContextCollector().collect(
+        FakeSession(hidden_beyond_horizon=True), max_hops=3
+    )
+
+    assert snapshot.complete is False
+    assert HIDDEN_EXPORT not in {asset.urn for asset in snapshot.assets}
+    assert any("max_hops=3" in warning for warning in snapshot.warnings)
+
+
+@pytest.mark.anyio
+async def test_unresolved_entity_detail_marks_snapshot_incomplete() -> None:
+    snapshot = await DataHubContextCollector().collect(FakeSession(missing_detail=FEATURES))
+
+    assert snapshot.complete is False
+    assert any(FEATURES in warning for warning in snapshot.warnings)
 
 
 @pytest.mark.anyio

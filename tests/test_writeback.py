@@ -43,6 +43,25 @@ def test_decision_store_round_trips_bundle(tmp_path) -> None:
     assert len(restored.affected_assets) == len(decision.affected_assets)
 
 
+def test_store_rejects_mutated_bundle_and_preserves_first_context(tmp_path) -> None:
+    store = DecisionStore(tmp_path / "audit.db")
+    decision = decision_bundle()
+    store.put(decision)
+    store.put_context(decision.id, query="original", policy_text="original policy")
+
+    mutated = decision.model_copy(deep=True)
+    mutated.writeback_plan[0].payload["entity_urns"] = ["unreviewed"]
+    with pytest.raises(WritebackConflictError, match="invalid evidence bundle"):
+        store.put(mutated)
+    with pytest.raises(WritebackConflictError, match="immutable"):
+        store.put_context(decision.id, query="changed", policy_text="changed policy")
+
+    assert store.context(decision.id) == {
+        "query": "original",
+        "policy_text": "original policy",
+    }
+
+
 @pytest.mark.anyio
 async def test_writeback_requires_approval_of_exact_digest(tmp_path) -> None:
     store = DecisionStore(tmp_path / "audit.db")
@@ -60,6 +79,29 @@ async def test_writeback_requires_approval_of_exact_digest(tmp_path) -> None:
 
     assert session.calls == []
     assert store.writeback(decision.digest) is None
+
+
+@pytest.mark.anyio
+async def test_writeback_rejects_plan_changed_after_approval(tmp_path) -> None:
+    store = DecisionStore(tmp_path / "audit.db")
+    decision = decision_bundle()
+    store.put(decision)
+    approved_digest = decision.digest
+    decision.writeback_plan[0].payload["entity_urns"] = [
+        "urn:li:dataset:(urn:li:dataPlatform:s3,unreviewed_target,PROD)"
+    ]
+    session = WriteSession()
+
+    with pytest.raises(ApprovalError, match="integrity"):
+        await WritebackExecutor(store).execute(
+            session,
+            decision=decision,
+            approved_by="responsible.officer",
+            approved_digest=approved_digest,
+        )
+
+    assert session.calls == []
+    assert store.writeback(approved_digest) is None
 
 
 @pytest.mark.anyio
