@@ -1,6 +1,7 @@
 # PolicyLineage
 
 [![CI](https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/ci.yml/badge.svg)](https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/ci.yml)
+[![Live DataHub](https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/live-datahub.yml/badge.svg)](https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/live-datahub.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 > **From policy text to provable action across every dependent data and AI asset.**
@@ -89,6 +90,10 @@ The deterministic fallback makes the judge experience reliable. A real DataHub 1
 seed, official Streamable HTTP MCP client, explicit partial-graph handling, digest-bound
 human approval, typed metadata writeback, and durable idempotency ledger are also
 implemented. Follow the [live DataHub setup](docs/datahub-setup.md).
+
+The manual **Live DataHub integration** GitHub workflow starts DataHub Core in Docker,
+seeds the scenario, launches the official MCP server, performs approved writeback, and
+uploads its evidence report so the full integration can be independently replayed.
 
 Sample outputs are available in [`examples/`](examples/), including the stable Operation
 Kintsugi decision summary and the exact MCP call plan.

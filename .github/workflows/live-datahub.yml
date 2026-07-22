@@ -1,0 +1,56 @@
+name: Live DataHub integration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  closed-loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATAHUB_GMS_URL: http://127.0.0.1:8080
+      DATAHUB_GMS_TOKEN: ""
+      DATAHUB_TELEMETRY_ENABLED: "false"
+      TOOLS_IS_MUTATION_ENABLED: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - name: Install live integration dependencies
+        run: uv sync --locked --extra datahub
+      - name: Start DataHub Core
+        run: >-
+          uv run datahub docker quickstart
+          --version v1.6.0
+          --accept-version-default
+          --dump-logs-on-failure
+      - name: Seed Operation Kintsugi
+        run: uv run policylineage-seed --apply
+      - name: Start official DataHub MCP server
+        run: |
+          nohup uv run mcp-server-datahub --transport http > /tmp/datahub-mcp.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8000/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/datahub-mcp.log
+          exit 1
+      - name: Run MCP read, decision, approved writeback, and verification
+        run: uv run policylineage-live-rehearsal
+      - name: Show MCP logs on failure
+        if: failure()
+        run: cat /tmp/datahub-mcp.log || true
+      - name: Upload live evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-datahub-evidence
+          path: .policylineage/live-integration.json
+          if-no-files-found: warn

@@ -93,3 +93,9 @@ or failed writeback is never silently retried.
 | Approved catalog state | `add_tags`, `add_structured_properties` |
 | Shared decision memory | `save_document` |
 
+## Reproducible hosted rehearsal
+
+The manual `Live DataHub integration` GitHub Actions workflow runs the same sequence on a
+clean Ubuntu Docker runner and uploads `.policylineage/live-integration.json` as the
+`live-datahub-evidence` artifact. It is intentionally manual because DataHub Core pulls
+multiple containers; normal pushes keep the fast unit and contract-test CI path.

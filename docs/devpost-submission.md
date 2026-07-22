@@ -99,7 +99,7 @@ same as “no dependencies exist,” so an incomplete graph can never silently p
 - 13-case expert-designed synthetic benchmark with 1.00 verdict accuracy,
   affected-asset precision/recall, exception accuracy, replay stability, approval-gate
   rate, incomplete-graph safe routing, and identity-attribute invariance.
-- 34 executable tests and 84% Python coverage at the current submission checkpoint.
+- 35 executable tests and 83% Python coverage at the current submission checkpoint.
 - A validated reusable `auditable-data-change` Agent Skill prepared as an upstream
   DataHub Skills contribution.
 

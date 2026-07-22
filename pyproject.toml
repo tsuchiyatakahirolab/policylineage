@@ -31,6 +31,7 @@ dev = [
 datahub = [
   "acryl-datahub==1.6.0.15",
   "mcp>=1.27,<2",
+  "mcp-server-datahub==0.6.0",
 ]
 
 [project.scripts]
@@ -38,6 +39,7 @@ policylineage = "policylineage.__main__:main"
 policylineage-seed = "policylineage.integrations.datahub_seed:main"
 policylineage-evaluate = "policylineage.evaluation:main"
 policylineage-static-export = "policylineage.static_export:main"
+policylineage-live-rehearsal = "policylineage.live_rehearsal:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/policylineage"]
