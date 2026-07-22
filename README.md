@@ -64,6 +64,10 @@ uv run policylineage
 Open <http://127.0.0.1:8000>, press **Compile against DataHub**, and inspect the decision,
 lineage exposure, both sides of the evidence ledger, and approval-gated writeback plan.
 
+The [public static rehearsal](https://tsuchiyatakahirolab.github.io/policylineage/)
+runs the same compiler-generated BLOCK and ALLOW evidence bundles without credentials.
+Use the FastAPI app for durable approval and live DataHub writeback.
+
 Or deploy the deterministic public rehearsal with the included Render Blueprint:
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/tsuchiyatakahirolab/policylineage)

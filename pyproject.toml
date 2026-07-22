@@ -37,6 +37,7 @@ datahub = [
 policylineage = "policylineage.__main__:main"
 policylineage-seed = "policylineage.integrations.datahub_seed:main"
 policylineage-evaluate = "policylineage.evaluation:main"
+policylineage-static-export = "policylineage.static_export:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/policylineage"]

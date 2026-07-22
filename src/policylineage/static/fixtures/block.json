@@ -1,0 +1,383 @@
+{
+  "catalog": {
+    "assets": [
+      {
+        "kind": "Dataset",
+        "name": "pulse_sequences",
+        "owners": [
+          "Quantum Systems Lab"
+        ],
+        "platform": "S3",
+        "properties": {
+          "classification": "controlled",
+          "criticality": "tier_1",
+          "fundamental_research_exception_approved": false,
+          "technology_class": "quantum_control"
+        },
+        "tags": [
+          "TechnicalData",
+          "Research"
+        ],
+        "urn": "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)"
+      },
+      {
+        "kind": "Dataset",
+        "name": "quantum_features",
+        "owners": [
+          "ML Platform"
+        ],
+        "platform": "Snowflake",
+        "properties": {
+          "criticality": "tier_1"
+        },
+        "tags": [
+          "DerivedTechnicalData"
+        ],
+        "urn": "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)"
+      },
+      {
+        "kind": "ML Model",
+        "name": "calibration_model_v4",
+        "owners": [
+          "Quantum ML"
+        ],
+        "platform": "MLflow",
+        "properties": {
+          "criticality": "tier_1"
+        },
+        "tags": [
+          "ProductionCandidate"
+        ],
+        "urn": "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      },
+      {
+        "kind": "Data Job",
+        "name": "partner_export",
+        "owners": [
+          "Research Partnerships"
+        ],
+        "platform": "Airflow",
+        "properties": {
+          "external_access": true
+        },
+        "tags": [
+          "ExternalTransfer"
+        ],
+        "urn": "urn:li:dataJob:(airflow,partner_export,PROD)"
+      },
+      {
+        "kind": "Dashboard",
+        "name": "collaboration_health",
+        "owners": [
+          "Research Operations"
+        ],
+        "platform": "Looker",
+        "properties": {},
+        "tags": [],
+        "urn": "urn:li:dashboard:(looker,collaboration_health)"
+      }
+    ],
+    "complete": true,
+    "context_calls": [
+      "load_fixture(operation_kintsugi)"
+    ],
+    "edges": [
+      {
+        "downstream": "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "transformation": "dbt",
+        "upstream": "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)"
+      },
+      {
+        "downstream": "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)",
+        "transformation": "training",
+        "upstream": "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)"
+      },
+      {
+        "downstream": "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "transformation": "export",
+        "upstream": "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)"
+      },
+      {
+        "downstream": "urn:li:dashboard:(looker,collaboration_health)",
+        "transformation": "monitoring",
+        "upstream": "urn:li:dataJob:(airflow,partner_export,PROD)"
+      }
+    ],
+    "observed_at": "2026-07-22T12:00:00Z",
+    "source": "demo",
+    "warnings": []
+  },
+  "decision": {
+    "affected_assets": [
+      {
+        "kind": "Dataset",
+        "name": "pulse_sequences",
+        "owners": [
+          "Quantum Systems Lab"
+        ],
+        "platform": "S3",
+        "properties": {
+          "classification": "controlled",
+          "criticality": "tier_1",
+          "fundamental_research_exception_approved": false,
+          "technology_class": "quantum_control"
+        },
+        "tags": [
+          "TechnicalData",
+          "Research"
+        ],
+        "urn": "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)"
+      },
+      {
+        "kind": "Dataset",
+        "name": "quantum_features",
+        "owners": [
+          "ML Platform"
+        ],
+        "platform": "Snowflake",
+        "properties": {
+          "criticality": "tier_1"
+        },
+        "tags": [
+          "DerivedTechnicalData"
+        ],
+        "urn": "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)"
+      },
+      {
+        "kind": "ML Model",
+        "name": "calibration_model_v4",
+        "owners": [
+          "Quantum ML"
+        ],
+        "platform": "MLflow",
+        "properties": {
+          "criticality": "tier_1"
+        },
+        "tags": [
+          "ProductionCandidate"
+        ],
+        "urn": "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      },
+      {
+        "kind": "Data Job",
+        "name": "partner_export",
+        "owners": [
+          "Research Partnerships"
+        ],
+        "platform": "Airflow",
+        "properties": {
+          "external_access": true
+        },
+        "tags": [
+          "ExternalTransfer"
+        ],
+        "urn": "urn:li:dataJob:(airflow,partner_export,PROD)"
+      },
+      {
+        "kind": "Dashboard",
+        "name": "collaboration_health",
+        "owners": [
+          "Research Operations"
+        ],
+        "platform": "Looker",
+        "properties": {},
+        "tags": [],
+        "urn": "urn:li:dashboard:(looker,collaboration_health)"
+      }
+    ],
+    "challenging_evidence": [
+      {
+        "confidence": 0.96,
+        "excerpt": "Publicly available fundamental research may be exempt when the responsible officer has recorded and approved the exemption before transfer.",
+        "id": "ev-section-7",
+        "locator": "Section 7",
+        "polarity": "CHALLENGES",
+        "retrieved_at": "2026-07-22T12:00:00Z",
+        "source_uri": "demo://policy/f1cb017522be3e9f",
+        "title": "Fundamental research exception"
+      }
+    ],
+    "digest": "sha256:2c6b34acb404cdadc9c456f528df9975ac17c7ff3b2e0a9aa6fae1418c521c0d",
+    "evidence_confidence": 0.84,
+    "exposure_score": 100.0,
+    "exposures": [
+      {
+        "affected_urn": "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "hops": 0,
+        "path": [
+          "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)"
+        ],
+        "root_urn": "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)"
+      },
+      {
+        "affected_urn": "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "hops": 1,
+        "path": [
+          "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+          "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)"
+        ],
+        "root_urn": "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)"
+      },
+      {
+        "affected_urn": "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)",
+        "hops": 2,
+        "path": [
+          "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+          "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+          "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+        ],
+        "root_urn": "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)"
+      },
+      {
+        "affected_urn": "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "hops": 2,
+        "path": [
+          "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+          "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+          "urn:li:dataJob:(airflow,partner_export,PROD)"
+        ],
+        "root_urn": "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)"
+      },
+      {
+        "affected_urn": "urn:li:dashboard:(looker,collaboration_health)",
+        "hops": 3,
+        "path": [
+          "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+          "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+          "urn:li:dataJob:(airflow,partner_export,PROD)",
+          "urn:li:dashboard:(looker,collaboration_health)"
+        ],
+        "root_urn": "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)"
+      }
+    ],
+    "findings": [
+      {
+        "exception_state": "not_satisfied",
+        "matched_predicates": [
+          "technology_class eq quantum_control",
+          "classification eq controlled",
+          "reachable.external_access eq True"
+        ],
+        "rationale": "Controlled quantum technical data reaches an externally accessible collaboration path, and no approved exception is recorded.",
+        "root_urn": "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "rule_id": "ARCCN-2026-4",
+        "status": "BLOCK"
+      }
+    ],
+    "generated_at": "2026-07-22T05:29:40.680564Z",
+    "graph_complete": true,
+    "graph_warnings": [],
+    "id": "pl-2c6b34acb404",
+    "policy_title": "Advanced Research Collaboration Control Notice (synthetic)",
+    "status": "BLOCK",
+    "supporting_evidence": [
+      {
+        "confidence": 0.98,
+        "excerpt": "A covered organization must not make controlled quantum-control technical data available to a counterparty in a restricted destination without prior approval.",
+        "id": "ev-section-4",
+        "locator": "Section 4",
+        "polarity": "SUPPORTS",
+        "retrieved_at": "2026-07-22T12:00:00Z",
+        "source_uri": "demo://policy/f1cb017522be3e9f",
+        "title": "Transfer restriction"
+      },
+      {
+        "confidence": 0.88,
+        "excerpt": "An unrecorded exception must not be treated as approved.",
+        "id": "ev-guidance-note",
+        "locator": "Paragraph 12",
+        "polarity": "SUPPORTS",
+        "retrieved_at": "2026-07-22T12:00:00Z",
+        "source_uri": "demo://arccn-guidance",
+        "title": "Responsible-officer guidance"
+      }
+    ],
+    "writeback_plan": [
+      {
+        "entity_urn": null,
+        "payload": {
+          "entity_urns": [
+            "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+            "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+            "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)",
+            "urn:li:dataJob:(airflow,partner_export,PROD)",
+            "urn:li:dashboard:(looker,collaboration_health)"
+          ],
+          "tag_urns": [
+            "urn:li:tag:PolicyLineage.BLOCK"
+          ]
+        },
+        "requires_approval": true,
+        "tool": "add_tags"
+      },
+      {
+        "entity_urn": null,
+        "payload": {
+          "entity_urns": [
+            "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+            "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+            "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)",
+            "urn:li:dataJob:(airflow,partner_export,PROD)",
+            "urn:li:dashboard:(looker,collaboration_health)"
+          ],
+          "property_values": {
+            "urn:li:structuredProperty:policylineage.decisionId": [
+              "pl-2c6b34acb404"
+            ],
+            "urn:li:structuredProperty:policylineage.evidenceConfidence": [
+              0.84
+            ],
+            "urn:li:structuredProperty:policylineage.status": [
+              "BLOCK"
+            ]
+          }
+        },
+        "requires_approval": true,
+        "tool": "add_structured_properties"
+      },
+      {
+        "entity_urn": null,
+        "payload": {
+          "content": "# PolicyLineage decision pl-2c6b34acb404\n\n**Status:** BLOCK\n\n**Evidence confidence:** 84%\n\nThis record was prepared by PolicyLineage and approved before writeback.",
+          "document_type": "Decision",
+          "related_assets": [
+            "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+            "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+            "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)",
+            "urn:li:dataJob:(airflow,partner_export,PROD)",
+            "urn:li:dashboard:(looker,collaboration_health)"
+          ],
+          "title": "PolicyLineage decision pl-2c6b34acb404",
+          "topics": [
+            "PolicyLineage",
+            "BLOCK",
+            "Policy impact"
+          ]
+        },
+        "requires_approval": true,
+        "tool": "save_document"
+      }
+    ]
+  },
+  "runtime": {
+    "catalog_source": "demo",
+    "context_calls": [
+      "load_fixture(operation_kintsugi)"
+    ],
+    "extraction_trace": [
+      "Section 4 \u2192 technology_class=quantum_control",
+      "Section 4 \u2192 classification=controlled",
+      "Section 4 transfer condition \u2192 reachable external_access=true",
+      "Source metadata \u2192 effective_on=2026-08-01",
+      "Section 7 \u2192 fundamental_research_exception_approved=true exception",
+      "Guidance retrieval \u2192 unrecorded exceptions remain unsatisfied"
+    ],
+    "graph_complete": true,
+    "policy_source_digest": "sha256:f1cb017522be3e9feb28fb122c567571d76e61947a2b4aa01695c67a41eaebdb"
+  },
+  "scenario": {
+    "disclaimer": "Synthetic policy and organization data; not legal advice.",
+    "name": "Operation Kintsugi",
+    "policy_text": "Advanced Research Collaboration Control Notice (synthetic)\n\nSection 4. A covered organization must not make controlled quantum-control technical\ndata available to a counterparty in a restricted destination without prior approval.\n\nSection 7. Publicly available fundamental research may be exempt when the responsible\nofficer has recorded and approved the exemption before transfer.\n"
+  }
+}

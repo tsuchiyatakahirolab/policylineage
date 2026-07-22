@@ -1,17 +1,26 @@
 const $ = (selector) => document.querySelector(selector);
 let payload;
 let runtimeConfig = { writeback_enabled: false };
+let staticMode = false;
 
 const shortUrn = (urn) => urn.split(",").at(-1).replace(")", "");
 
 async function loadDemo() {
-  const [response, statusResponse] = await Promise.all([
+  const [response, statusResponse] = await Promise.allSettled([
     fetch("/api/demo"),
     fetch("/api/status"),
   ]);
-  if (!response.ok) throw new Error("Could not load the demo scenario");
-  payload = await response.json();
-  if (statusResponse.ok) runtimeConfig = await statusResponse.json();
+  if (response.status === "fulfilled" && response.value.ok) {
+    payload = await response.value.json();
+    if (statusResponse.status === "fulfilled" && statusResponse.value.ok) {
+      runtimeConfig = await statusResponse.value.json();
+    }
+  } else {
+    staticMode = true;
+    const fallback = await fetch("./static/fixtures/block.json");
+    if (!fallback.ok) throw new Error("Could not load the demo scenario");
+    payload = await fallback.json();
+  }
   $("#policy-text").value = payload.scenario.policy_text;
   $("#disclaimer").textContent = payload.scenario.disclaimer;
   $("#live-approval").classList.toggle("hidden", !runtimeConfig.writeback_enabled);
@@ -23,7 +32,7 @@ function updateRuntimeStatus() {
   const complete = payload?.runtime?.graph_complete;
   $("#runtime-status").textContent = source === "datahub-mcp"
     ? `DataHub MCP ${complete ? "verified" : "partial"}`
-    : "Demo context loaded";
+    : staticMode ? "Static verified rehearsal" : "Demo context loaded";
 }
 
 function renderDecision() {
@@ -95,19 +104,28 @@ $("#analyze-button").addEventListener("click", async () => {
   $("#loading-state").classList.remove("hidden");
   $("#approval-message").textContent = "";
   try {
-    const [response] = await Promise.all([
-      fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: "/q tag:ControlledTechnicalData",
-          policy_text: $("#policy-text").value,
+    if (staticMode) {
+      const [response] = await Promise.all([
+        fetch("./static/fixtures/block.json"),
+        new Promise((resolve) => setTimeout(resolve, 900)),
+      ]);
+      if (!response.ok) throw new Error("Static evidence bundle unavailable");
+      payload = await response.json();
+    } else {
+      const [response] = await Promise.all([
+        fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: "/q tag:ControlledTechnicalData",
+            policy_text: $("#policy-text").value,
+          }),
         }),
-      }),
-      new Promise((resolve) => setTimeout(resolve, 900)),
-    ]);
-    if (!response.ok) throw new Error(`Analysis failed (${response.status})`);
-    payload = await response.json();
+        new Promise((resolve) => setTimeout(resolve, 900)),
+      ]);
+      if (!response.ok) throw new Error(`Analysis failed (${response.status})`);
+      payload = await response.json();
+    }
     updateRuntimeStatus();
     renderDecision();
     $("#decision-state").classList.remove("hidden");
@@ -127,6 +145,12 @@ $("#approval-button").addEventListener("click", async (event) => {
   button.textContent = "Recording reviewed bundle…";
   try {
     const decision = payload.decision;
+    if (staticMode) {
+      button.textContent = "Approval recorded — static rehearsal only";
+      button.classList.add("approved");
+      $("#approval-message").textContent = "Run the FastAPI app for the durable SQLite and DataHub writeback path.";
+      return;
+    }
     const response = await fetch(`/api/decisions/${decision.id}/approve`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -158,15 +182,17 @@ $("#remediation-button").addEventListener("click", async (event) => {
   button.textContent = "Replacing source and recompiling lineage…";
   try {
     const prior = payload.decision;
-    const response = await fetch(`/api/decisions/${prior.id}/remediate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        digest: prior.digest,
-        policy_text: $("#policy-text").value,
-        remediation: "replace_with_public_benchmark",
-      }),
-    });
+    const response = staticMode
+      ? await fetch("./static/fixtures/allow.json")
+      : await fetch(`/api/decisions/${prior.id}/remediate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          digest: prior.digest,
+          policy_text: $("#policy-text").value,
+          remediation: "replace_with_public_benchmark",
+        }),
+      });
     const result = await response.json();
     if (!response.ok) throw new Error(result.detail ?? "Revalidation failed");
     payload = result;

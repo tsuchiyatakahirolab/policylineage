@@ -99,7 +99,7 @@ same as “no dependencies exist,” so an incomplete graph can never silently p
 - 13-case expert-designed synthetic benchmark with 1.00 verdict accuracy,
   affected-asset precision/recall, exception accuracy, replay stability, approval-gate
   rate, incomplete-graph safe routing, and identity-attribute invariance.
-- 32 executable tests and 84% Python coverage at the current submission checkpoint.
+- 34 executable tests and 84% Python coverage at the current submission checkpoint.
 - A validated reusable `auditable-data-change` Agent Skill prepared as an upstream
   DataHub Skills contribution.
 
@@ -131,6 +131,6 @@ HTML, CSS, JavaScript, pytest, Ruff, GitHub Actions, and uv.
 ## Links to complete before submission
 
 - Public repository: <https://github.com/tsuchiyatakahirolab/policylineage>
-- Live demo: `TBD`
+- Live demo: <https://tsuchiyatakahirolab.github.io/policylineage/>
 - Public video (< 3 minutes): `TBD`
 - Upstream DataHub Skill PR: <https://github.com/datahub-project/datahub-skills/pull/45>
