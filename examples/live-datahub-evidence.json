@@ -1,0 +1,64 @@
+{
+  "source_run": "https://github.com/tsuchiyatakahirolab/policylineage/actions/runs/29895958832",
+  "recorded_at": "2026-07-22T06:13:45Z",
+  "state": "COMPLETED",
+  "runtime": {
+    "datahub_core": "1.6.0",
+    "mcp_server_datahub": "0.6.0",
+    "transport": "streamable-http",
+    "fixture_entities_seeded": 16
+  },
+  "mcp_context": {
+    "tools_used": [
+      "search",
+      "get_lineage",
+      "get_entities"
+    ],
+    "catalog_assets_resolved": 8,
+    "lineage_edges_resolved": 7,
+    "graph_complete": true,
+    "warnings": []
+  },
+  "decision": {
+    "id": "pl-cac7febefbd9",
+    "digest": "sha256:cac7febefbd91dbbbb444d8c10ecc85ddce2085938030883957a3f4ca7662097",
+    "status": "BLOCK",
+    "affected_assets": 6,
+    "maximum_lineage_hops": 3,
+    "exposure_score": 100.0,
+    "evidence_confidence": 0.84,
+    "exception_state": "not_satisfied"
+  },
+  "approved_writeback": {
+    "approved_by": "github-actions.responsible-officer",
+    "approved_digest_matched": true,
+    "state": "COMPLETED",
+    "mutated_entities": 6,
+    "results": [
+      {
+        "tool": "add_tags",
+        "success": true,
+        "effect": "PolicyLineage.BLOCK added to 6 entities"
+      },
+      {
+        "tool": "add_structured_properties",
+        "success": true,
+        "effect": "decisionId, status, and evidenceConfidence added to 6 entities"
+      },
+      {
+        "tool": "save_document",
+        "success": true,
+        "effect": "DataHub decision document created"
+      }
+    ]
+  },
+  "post_write_verification": {
+    "entity": "urn:li:dataset:(urn:li:dataPlatform:snowflake,policylineage.analytics.quantum_features,PROD)",
+    "tag_urn": "urn:li:tag:PolicyLineage.BLOCK",
+    "structured_properties": {
+      "policylineage.decisionId": "pl-cac7febefbd9",
+      "policylineage.status": "BLOCK",
+      "policylineage.evidenceConfidence": 0.84
+    }
+  }
+}

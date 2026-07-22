@@ -95,6 +95,9 @@ same as “no dependencies exist,” so an incomplete graph can never silently p
 
 - End-to-end BLOCK → remediation → ALLOW → new approval flow in a real browser.
 - Exact official MCP read and mutation contracts with partial-graph handling.
+- Public clean-room DataHub 1.6.0 rehearsal: eight resolved assets, seven lineage edges,
+  six governed entities, all three approved mutation tools successful, and post-write
+  tag plus structured-property verification.
 - Approval-bound, idempotent writeback with stale-context rejection.
 - 13-case expert-designed synthetic benchmark with 1.00 verdict accuracy,
   affected-asset precision/recall, exception accuracy, replay stability, approval-gate
