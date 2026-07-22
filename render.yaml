@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: policylineage
+    runtime: python
+    plan: free
+    buildCommand: pip install uv==0.8.22 && uv sync --locked --no-dev
+    startCommand: uv run uvicorn policylineage.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: POLICYLINEAGE_CATALOG_MODE
+        value: demo
+      - key: POLICYLINEAGE_WRITEBACK_ENABLED
+        value: "false"
+      - key: POLICYLINEAGE_AUDIT_DB
+        value: /tmp/policylineage-audit.db
+      - key: PYTHON_VERSION
+        value: 3.12.8

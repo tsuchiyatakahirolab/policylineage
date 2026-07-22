@@ -1,0 +1,20 @@
+{
+  "decision_id": "pl-2c6b34acb404",
+  "digest": "sha256:2c6b34acb404cdadc9c456f528df9975ac17c7ff3b2e0a9aa6fae1418c521c0d",
+  "status": "BLOCK",
+  "policy": "Advanced Research Collaboration Control Notice (synthetic)",
+  "evidence_confidence": 0.84,
+  "exposure_score": 100,
+  "affected_assets": 5,
+  "maximum_lineage_hops": 3,
+  "graph_complete": true,
+  "supporting_evidence": 2,
+  "challenging_evidence": 1,
+  "required_path_condition": "reachable external_access=true",
+  "writeback_tools": [
+    "add_tags",
+    "add_structured_properties",
+    "save_document"
+  ],
+  "approval_requirement": "The approver must acknowledge this exact SHA-256 digest."
+}

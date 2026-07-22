@@ -1,0 +1,41 @@
+{
+  "read": [
+    {
+      "tool": "search",
+      "arguments": {
+        "query": "/q tag:ControlledTechnicalData",
+        "num_results": 50
+      }
+    },
+    {
+      "tool": "get_lineage",
+      "arguments": {
+        "urn": "<matched DataHub URN>",
+        "upstream": false,
+        "max_hops": 3,
+        "max_results": 50
+      }
+    },
+    {
+      "tool": "get_entities",
+      "arguments": {
+        "urns": ["<every asset on an observed path>"]
+      }
+    }
+  ],
+  "write_after_approval": [
+    {
+      "tool": "add_tags",
+      "purpose": "Make the approved gate state visible on every affected asset."
+    },
+    {
+      "tool": "add_structured_properties",
+      "purpose": "Write the decision ID, state, and evidence confidence as typed context."
+    },
+    {
+      "tool": "save_document",
+      "purpose": "Preserve the human-approved decision and relate it to affected assets."
+    }
+  ]
+}
+

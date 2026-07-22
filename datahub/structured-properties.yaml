@@ -1,0 +1,36 @@
+- id: policylineage.decisionId
+  qualified_name: policylineage.decisionId
+  type: string
+  cardinality: SINGLE
+  display_name: PolicyLineage Decision ID
+  description: Content-addressed PolicyLineage decision associated with this asset.
+  entity_types: &policylineage_asset_types
+    - dataset
+    - dataJob
+    - dataFlow
+    - dashboard
+    - mlModel
+
+- id: policylineage.status
+  qualified_name: policylineage.status
+  type: string
+  cardinality: SINGLE
+  display_name: PolicyLineage Status
+  description: Latest approved PolicyLineage gate status.
+  entity_types: *policylineage_asset_types
+  allowed_values:
+    - value: ALLOW
+      description: No blocking policy condition was found in the evaluated snapshot.
+    - value: REVIEW
+      description: Human review is required because a condition or context is unresolved.
+    - value: BLOCK
+      description: An applicable blocking condition was found.
+
+- id: policylineage.evidenceConfidence
+  qualified_name: policylineage.evidenceConfidence
+  type: number
+  cardinality: SINGLE
+  display_name: PolicyLineage Evidence Confidence
+  description: Evidence confidence from 0 to 1; never an exposure or severity score.
+  entity_types: *policylineage_asset_types
+

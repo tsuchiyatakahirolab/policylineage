@@ -1,0 +1,4 @@
+interface:
+  display_name: "Auditable Data Change"
+  short_description: "Plan, verify, and approve safe lineage-aware changes"
+  default_prompt: "Use $auditable-data-change to assess this proposed data change and produce an approval-bound evidence bundle."

@@ -1,0 +1,218 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from policylineage.domain import DecisionBundle
+
+
+class DecisionNotFoundError(KeyError):
+    pass
+
+
+class WritebackConflictError(RuntimeError):
+    pass
+
+
+class DecisionStore:
+    """Small durable audit store; DataHub remains the shared organization record."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.path)
+        connection.row_factory = sqlite3.Row
+        return connection
+
+    def _initialize(self) -> None:
+        with self._connect() as connection:
+            connection.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS decisions (
+                    id TEXT PRIMARY KEY,
+                    digest TEXT NOT NULL,
+                    bundle_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS writebacks (
+                    digest TEXT PRIMARY KEY,
+                    decision_id TEXT NOT NULL,
+                    approved_by TEXT NOT NULL,
+                    state TEXT NOT NULL,
+                    results_json TEXT,
+                    updated_at TEXT NOT NULL,
+                    FOREIGN KEY(decision_id) REFERENCES decisions(id)
+                );
+                CREATE TABLE IF NOT EXISTS supersessions (
+                    prior_digest TEXT PRIMARY KEY,
+                    prior_decision_id TEXT NOT NULL,
+                    next_digest TEXT NOT NULL,
+                    next_decision_id TEXT NOT NULL,
+                    reason TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY(prior_decision_id) REFERENCES decisions(id),
+                    FOREIGN KEY(next_decision_id) REFERENCES decisions(id)
+                );
+                CREATE TABLE IF NOT EXISTS analysis_contexts (
+                    decision_id TEXT PRIMARY KEY,
+                    query TEXT NOT NULL,
+                    policy_text TEXT NOT NULL,
+                    FOREIGN KEY(decision_id) REFERENCES decisions(id)
+                );
+                """
+            )
+
+    def put(self, decision: DecisionBundle) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                """
+                INSERT INTO decisions (id, digest, bundle_json, created_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    digest = excluded.digest,
+                    bundle_json = excluded.bundle_json,
+                    created_at = excluded.created_at
+                """,
+                (
+                    decision.id,
+                    decision.digest,
+                    decision.model_dump_json(),
+                    decision.generated_at.isoformat(),
+                ),
+            )
+
+    def get(self, decision_id: str) -> DecisionBundle:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT bundle_json FROM decisions WHERE id = ?", (decision_id,)
+            ).fetchone()
+        if row is None:
+            raise DecisionNotFoundError(decision_id)
+        return DecisionBundle.model_validate_json(row["bundle_json"])
+
+    def put_context(self, decision_id: str, *, query: str, policy_text: str) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                """
+                INSERT INTO analysis_contexts (decision_id, query, policy_text)
+                VALUES (?, ?, ?)
+                ON CONFLICT(decision_id) DO UPDATE SET
+                    query = excluded.query,
+                    policy_text = excluded.policy_text
+                """,
+                (decision_id, query, policy_text),
+            )
+
+    def context(self, decision_id: str) -> dict[str, str]:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT query, policy_text FROM analysis_contexts WHERE decision_id = ?",
+                (decision_id,),
+            ).fetchone()
+        if row is None:
+            raise DecisionNotFoundError(f"Analysis context for {decision_id}")
+        return dict(row)
+
+    def supersede(
+        self,
+        prior: DecisionBundle,
+        next_decision: DecisionBundle,
+        *,
+        reason: str,
+    ) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                """
+                INSERT INTO supersessions
+                    (prior_digest, prior_decision_id, next_digest, next_decision_id,
+                     reason, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(prior_digest) DO NOTHING
+                """,
+                (
+                    prior.digest,
+                    prior.id,
+                    next_decision.digest,
+                    next_decision.id,
+                    reason,
+                    datetime.now(UTC).isoformat(),
+                ),
+            )
+        existing = self.supersession(prior.digest)
+        if existing and existing["next_digest"] != next_decision.digest:
+            raise WritebackConflictError(
+                f"Decision {prior.id} was already superseded by another evidence bundle"
+            )
+
+    def supersession(self, prior_digest: str) -> dict[str, Any] | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM supersessions WHERE prior_digest = ?", (prior_digest,)
+            ).fetchone()
+        return dict(row) if row else None
+
+    def reserve_writeback(self, decision: DecisionBundle, approved_by: str) -> None:
+        now = datetime.now(UTC).isoformat()
+        try:
+            with self._connect() as connection:
+                connection.execute(
+                    """
+                    INSERT INTO writebacks
+                        (digest, decision_id, approved_by, state, results_json, updated_at)
+                    VALUES (?, ?, ?, 'RUNNING', NULL, ?)
+                    """,
+                    (decision.digest, decision.id, approved_by, now),
+                )
+        except sqlite3.IntegrityError as exc:
+            existing = self.writeback(decision.digest)
+            state = existing["state"] if existing else "UNKNOWN"
+            raise WritebackConflictError(
+                f"Decision {decision.id} already has a writeback in state {state}"
+            ) from exc
+
+    def finish_writeback(self, digest: str, *, state: str, results: list[dict[str, Any]]) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                """
+                UPDATE writebacks
+                SET state = ?, results_json = ?, updated_at = ?
+                WHERE digest = ?
+                """,
+                (
+                    state,
+                    json.dumps(results, sort_keys=True, default=str),
+                    datetime.now(UTC).isoformat(),
+                    digest,
+                ),
+            )
+
+    def record_preview_approval(self, decision: DecisionBundle, approved_by: str) -> None:
+        self.reserve_writeback(decision, approved_by)
+        self.finish_writeback(
+            decision.digest,
+            state="APPROVED_PREVIEW",
+            results=[
+                {
+                    "mode": "preview",
+                    "message": "Approval recorded; external DataHub mutations are disabled.",
+                }
+            ],
+        )
+
+    def writeback(self, digest: str) -> dict[str, Any] | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM writebacks WHERE digest = ?", (digest,)
+            ).fetchone()
+        if row is None:
+            return None
+        output = dict(row)
+        results_json = output.pop("results_json")
+        output["results"] = json.loads(results_json) if results_json else []
+        return output

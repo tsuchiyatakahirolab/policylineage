@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="PolicyLineage — the regulatory compiler for data and AI." />
+    <title>PolicyLineage — Evidence to action</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <a class="brand" href="/" aria-label="PolicyLineage home">
+          <span class="brand-mark">PL</span>
+          <span>PolicyLineage</span>
+        </a>
+        <div class="header-meta">
+          <span class="live-dot"></span>
+          <span id="runtime-status">Loading context</span>
+          <span class="divider"></span>
+          Operation Kintsugi
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div>
+            <p class="eyebrow">THE REGULATORY COMPILER FOR DATA + AI</p>
+            <h1>From policy text to<br /><span>provable action.</span></h1>
+          </div>
+          <p class="hero-copy">
+            PolicyLineage intersects policy evidence with your live DataHub graph,
+            finds every exposed asset, and prepares governed actions humans can approve.
+          </p>
+        </section>
+
+        <section class="workspace">
+          <aside class="policy-panel panel">
+            <div class="panel-heading">
+              <div>
+                <p class="kicker">01 / POLICY INPUT</p>
+                <h2>New control notice</h2>
+              </div>
+              <span class="source-badge">PRIMARY</span>
+            </div>
+            <div class="document-meta">
+              <span>ARCCN-2026</span><span>Effective 01 Aug 2026</span>
+            </div>
+            <textarea id="policy-text" spellcheck="false" aria-label="Policy source text"></textarea>
+            <p class="disclaimer" id="disclaimer"></p>
+            <button id="analyze-button" class="primary-button">
+              <span>Compile against DataHub</span><span aria-hidden="true">→</span>
+            </button>
+          </aside>
+
+          <section class="result-panel panel" aria-live="polite">
+            <div id="idle-state" class="idle-state">
+              <div class="radar"><span></span></div>
+              <h2>Ready to trace policy impact</h2>
+              <p>The compiler will test the notice against schemas, governance signals, owners, and multi-hop lineage.</p>
+            </div>
+
+            <div id="loading-state" class="loading-state hidden">
+              <p class="kicker">COMPILING POLICY GRAPH</p>
+              <div class="progress"><span></span></div>
+              <ol>
+                <li>Atomizing obligations and exceptions</li>
+                <li>Testing supporting and challenging evidence</li>
+                <li>Traversing DataHub lineage</li>
+                <li>Preparing governed writeback</li>
+              </ol>
+            </div>
+
+            <div id="decision-state" class="decision-state hidden">
+              <div class="decision-header">
+                <div>
+                  <p class="kicker">DEPLOYMENT DECISION</p>
+                  <div class="status-line"><span id="status-icon">×</span><h2 id="status">BLOCK</h2></div>
+                </div>
+                <div class="decision-id"><span>DECISION</span><code id="decision-id"></code></div>
+              </div>
+              <p id="rationale" class="rationale"></p>
+              <div class="metrics">
+                <div><strong id="affected-count">0</strong><span>Affected assets</span></div>
+                <div><strong id="exposure-score">0</strong><span>Exposure / 100</span></div>
+                <div><strong id="confidence">0%</strong><span>Evidence confidence</span></div>
+                <div><strong id="max-hops">0</strong><span>Lineage hops</span></div>
+              </div>
+              <button id="remediation-button" class="remediation-button hidden">
+                Simulate approved public-data replacement and re-evaluate
+              </button>
+              <p id="revalidation-message" class="revalidation-message" role="status"></p>
+            </div>
+          </section>
+        </section>
+
+        <section id="details" class="details hidden">
+          <div class="section-title">
+            <div><p class="kicker">02 / IMPACT GRAPH</p><h2>One policy clause. Every downstream consequence.</h2></div>
+            <span id="graph-caption" class="mono-caption"></span>
+          </div>
+          <div class="runtime-proof panel">
+            <div><span>Policy mapping</span><code id="extraction-trace"></code></div>
+            <div><span>Context calls</span><code id="context-trace"></code></div>
+            <div><span>Graph coverage</span><code id="coverage-state"></code></div>
+          </div>
+          <div id="lineage" class="lineage panel"></div>
+
+          <div class="evidence-grid">
+            <section class="panel evidence-panel">
+              <div class="panel-heading">
+                <div><p class="kicker">03 / EVIDENCE LEDGER</p><h2>Claims tested both ways</h2></div>
+                <span class="source-badge">FALSIFIABLE</span>
+              </div>
+              <div id="evidence-list"></div>
+            </section>
+            <section class="panel action-panel">
+              <div class="panel-heading">
+                <div><p class="kicker">04 / GOVERNED ACTION</p><h2>Writeback plan</h2></div>
+                <span class="source-badge amber">APPROVAL REQUIRED</span>
+              </div>
+              <p>Nothing mutates the catalog until a responsible human approves this exact evidence bundle.</p>
+              <div id="writeback-list" class="writeback-list"></div>
+              <div id="live-approval" class="live-approval hidden">
+                <label for="approval-secret">Local writeback approval secret</label>
+                <input id="approval-secret" type="password" autocomplete="off" />
+              </div>
+              <button id="approval-button" class="approval-button">Request responsible-officer approval</button>
+              <p id="approval-message" class="approval-message" role="status"></p>
+              <div class="digest"><span>Evidence bundle</span><code id="digest"></code></div>
+              <button id="download-button" class="download-button">Download evidence bundle JSON</button>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer><span>PolicyLineage / Tsuchiya Lab</span><span>Evidence ≠ exposure. Both remain visible.</span></footer>
+    </div>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

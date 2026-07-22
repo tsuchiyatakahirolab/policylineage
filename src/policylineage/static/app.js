@@ -1,0 +1,206 @@
+const $ = (selector) => document.querySelector(selector);
+let payload;
+let runtimeConfig = { writeback_enabled: false };
+
+const shortUrn = (urn) => urn.split(",").at(-1).replace(")", "");
+
+async function loadDemo() {
+  const [response, statusResponse] = await Promise.all([
+    fetch("/api/demo"),
+    fetch("/api/status"),
+  ]);
+  if (!response.ok) throw new Error("Could not load the demo scenario");
+  payload = await response.json();
+  if (statusResponse.ok) runtimeConfig = await statusResponse.json();
+  $("#policy-text").value = payload.scenario.policy_text;
+  $("#disclaimer").textContent = payload.scenario.disclaimer;
+  $("#live-approval").classList.toggle("hidden", !runtimeConfig.writeback_enabled);
+  updateRuntimeStatus();
+}
+
+function updateRuntimeStatus() {
+  const source = payload?.runtime?.catalog_source ?? "unknown";
+  const complete = payload?.runtime?.graph_complete;
+  $("#runtime-status").textContent = source === "datahub-mcp"
+    ? `DataHub MCP ${complete ? "verified" : "partial"}`
+    : "Demo context loaded";
+}
+
+function renderDecision() {
+  const { decision, catalog } = payload;
+  const maxHop = decision.exposures.length
+    ? Math.max(...decision.exposures.map((item) => item.hops))
+    : 0;
+  $("#decision-state").dataset.status = decision.status;
+  $("#status").textContent = decision.status;
+  $("#status-icon").textContent = decision.status === "ALLOW"
+    ? "✓"
+    : decision.status === "REVIEW" ? "!" : "×";
+  $("#decision-id").textContent = decision.id;
+  $("#rationale").textContent = decision.findings[0]?.rationale
+    ?? "No controlled asset matches the compiled policy predicates.";
+  $("#affected-count").textContent = decision.affected_assets.length;
+  $("#exposure-score").textContent = Math.round(decision.exposure_score);
+  $("#confidence").textContent = `${Math.round(decision.evidence_confidence * 100)}%`;
+  $("#max-hops").textContent = maxHop;
+  $("#digest").textContent = decision.digest;
+  $("#graph-caption").textContent = `${catalog.edges.length} EDGES / ${decision.exposures.length} OBSERVED EXPOSURES`;
+  $("#extraction-trace").textContent = payload.runtime.extraction_trace.join(" · ");
+  $("#context-trace").textContent = payload.runtime.context_calls.join(" → ");
+  $("#coverage-state").textContent = decision.graph_complete
+    ? "COMPLETE"
+    : `PARTIAL · ${decision.graph_warnings.join(" · ")}`;
+
+  const exposureByUrn = new Map(decision.exposures.map((item) => [item.affected_urn, item]));
+  const levels = Array.from({ length: maxHop + 1 }, (_, hop) =>
+    decision.affected_assets.filter((asset) => exposureByUrn.get(asset.urn)?.hops === hop)
+  );
+  $("#lineage").innerHTML = decision.exposures.length ? levels.map((assets, hop) => `
+    <div class="lineage-level">
+      <span class="hop-label">${hop === 0 ? "MATCH" : `HOP ${hop}`}</span>
+      ${assets.map((asset) => `
+        <article class="asset-node ${hop === 0 ? "root" : ""} ${asset.properties.external_access ? "external" : ""}">
+          <span class="asset-kind">${asset.kind.toUpperCase()} / ${asset.platform.toUpperCase()}</span>
+          <h3>${asset.name}</h3>
+          <p>Owner: ${asset.owners[0] ?? "Unassigned"}</p>
+          <p>${asset.properties.external_access ? "External transfer surface" : shortUrn(asset.urn)}</p>
+        </article>
+      `).join("")}
+    </div>
+  `).join("") : `
+    <div class="clear-state">
+      <strong>No governed exposure path remains</strong>
+      <span>The replacement catalog was recompiled against the same policy evidence.</span>
+    </div>
+  `;
+
+  const evidence = [...decision.supporting_evidence, ...decision.challenging_evidence];
+  $("#evidence-list").innerHTML = evidence.map((item) => `
+    <article class="evidence-item">
+      <span class="polarity ${item.polarity.toLowerCase()}">${item.polarity}</span>
+      <div><h3>${item.title}</h3><p>${item.excerpt}</p><small>${item.locator} · ${Math.round(item.confidence * 100)}% source confidence</small></div>
+    </article>
+  `).join("");
+
+  const grouped = Object.groupBy(decision.writeback_plan, (item) => item.tool);
+  $("#writeback-list").innerHTML = Object.entries(grouped).map(([tool, items]) => `
+    <div class="writeback-item"><span>${tool}</span><span>${items.length} proposed action${items.length > 1 ? "s" : ""}</span></div>
+  `).join("");
+  $("#remediation-button").classList.toggle("hidden", decision.status !== "BLOCK");
+}
+
+$("#analyze-button").addEventListener("click", async () => {
+  $("#idle-state").classList.add("hidden");
+  $("#decision-state").classList.add("hidden");
+  $("#loading-state").classList.remove("hidden");
+  $("#approval-message").textContent = "";
+  try {
+    const [response] = await Promise.all([
+      fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: "/q tag:ControlledTechnicalData",
+          policy_text: $("#policy-text").value,
+        }),
+      }),
+      new Promise((resolve) => setTimeout(resolve, 900)),
+    ]);
+    if (!response.ok) throw new Error(`Analysis failed (${response.status})`);
+    payload = await response.json();
+    updateRuntimeStatus();
+    renderDecision();
+    $("#decision-state").classList.remove("hidden");
+    $("#details").classList.remove("hidden");
+    $("#details").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    $("#idle-state").classList.remove("hidden");
+    $("#disclaimer").textContent = error.message;
+  } finally {
+    $("#loading-state").classList.add("hidden");
+  }
+});
+
+$("#approval-button").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = "Recording reviewed bundle…";
+  try {
+    const decision = payload.decision;
+    const response = await fetch(`/api/decisions/${decision.id}/approve`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        approved_by: "demo.responsible.officer",
+        digest: decision.digest,
+        approval_secret: runtimeConfig.writeback_enabled
+          ? $("#approval-secret").value
+          : null,
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail ?? "Approval failed");
+    button.textContent = result.state === "COMPLETED"
+      ? "Approved and written back to DataHub"
+      : "Approval recorded — live writeback paused";
+    button.classList.add("approved");
+    $("#approval-message").textContent = result.message ?? "Governed action completed.";
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = "Retry responsible-officer approval";
+    $("#approval-message").textContent = error.message;
+  }
+});
+
+$("#remediation-button").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = "Replacing source and recompiling lineage…";
+  try {
+    const prior = payload.decision;
+    const response = await fetch(`/api/decisions/${prior.id}/remediate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        digest: prior.digest,
+        policy_text: $("#policy-text").value,
+        remediation: "replace_with_public_benchmark",
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail ?? "Revalidation failed");
+    payload = result;
+    renderDecision();
+    $("#revalidation-message").textContent = `${result.revalidation.status_transition} · prior evidence bundle superseded`;
+    $("#approval-button").disabled = false;
+    $("#approval-button").classList.remove("approved");
+    $("#approval-button").textContent = "Approve new evidence bundle";
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = "Retry public-data replacement";
+    $("#revalidation-message").textContent = error.message;
+  }
+});
+
+$("#download-button").addEventListener("click", () => {
+  const bundle = {
+    exported_at: new Date().toISOString(),
+    scenario: payload.scenario,
+    runtime: payload.runtime,
+    catalog: payload.catalog,
+    decision: payload.decision,
+    revalidation: payload.revalidation ?? null,
+  };
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${payload.decision.id}-evidence-bundle.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+loadDemo().catch((error) => {
+  $("#disclaimer").textContent = error.message;
+  $("#analyze-button").disabled = true;
+});

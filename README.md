@@ -1,0 +1,124 @@
+# PolicyLineage
+
+[![CI](https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/ci.yml/badge.svg)](https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
+> **From policy text to provable action across every dependent data and AI asset.**
+
+PolicyLineage is an evidence-first regulatory compiler for DataHub. It turns a new
+policy notice into atomic, testable rules; intersects those rules with live metadata
+and multi-hop lineage; separates exposure from evidence confidence; and prepares
+human-approved governance actions that write the decision back to DataHub.
+
+It is being built from scratch for **Build with DataHub: The Agent Hackathon 2026**.
+
+## The problem
+
+A policy change rarely names the internal dataset, model, pipeline, dashboard, research
+project, or owner that must act. Conventional compliance tools track obligations in one
+system while data catalogs track technical dependencies in another. The costly gap is
+the translation between them.
+
+PolicyLineage closes that gap:
+
+```text
+Primary policy sources
+        ↓
+Atomic rules + exceptions + counter-evidence
+        ↓
+DataHub schemas + governance signals + multi-hop lineage
+        ↓
+ALLOW / REVIEW / BLOCK + affected owners + remediation
+        ↓
+Human approval → governed DataHub writeback → reusable evidence bundle
+```
+
+## Why this is more than impact analysis
+
+DataHub already provides excellent catalog search and lineage. PolicyLineage uses those
+capabilities as the organization graph and adds a missing policy decision layer:
+
+- **Three graphs, one verdict:** policy obligations, organizational lineage, and decision evidence.
+- **Falsifiable by design:** supporting evidence and exception/counter-evidence remain visible.
+- **Deterministic gate:** an LLM may extract proposed rules; a testable rule engine owns the verdict.
+- **Two scores, never conflated:** operational exposure and evidentiary confidence are separate.
+- **Closed-loop governance:** proposed tags, structured properties, decision documents, owners,
+  and assertions return to DataHub after explicit human approval.
+- **Time-aware:** policy, asset, and decision versions produce a digestible evidence bundle that
+  can later be invalidated when upstream facts change.
+
+## Working demo
+
+The repository already contains a zero-secret synthetic scenario, **Operation Kintsugi**.
+It models controlled quantum research data flowing through a feature table and ML model
+into an externally accessible collaboration job. A synthetic notice includes both a
+restriction and a possible fundamental-research exception.
+
+Run it:
+
+```bash
+uv sync --all-extras
+uv run policylineage
+```
+
+Open <http://127.0.0.1:8000>, press **Compile against DataHub**, and inspect the decision,
+lineage exposure, both sides of the evidence ledger, and approval-gated writeback plan.
+
+Or deploy the deterministic public rehearsal with the included Render Blueprint:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/tsuchiyatakahirolab/policylineage)
+
+Run checks:
+
+```bash
+uv run ruff check .
+uv run pytest
+uv run policylineage-evaluate --output examples/evaluation-report.json
+```
+
+The included 13-case expert-designed synthetic gold set currently records 100% verdict
+accuracy, affected-asset precision and recall, exception handling, replay stability,
+incomplete-graph safe routing, approval gating, and identity-attribute invariance. These
+measure the deterministic compiler boundary; they are not claims of legal accuracy.
+
+The deterministic fallback makes the judge experience reliable. A real DataHub 1.6.x
+seed, official Streamable HTTP MCP client, explicit partial-graph handling, digest-bound
+human approval, typed metadata writeback, and durable idempotency ledger are also
+implemented. Follow the [live DataHub setup](docs/datahub-setup.md).
+
+Sample outputs are available in [`examples/`](examples/), including the stable Operation
+Kintsugi decision summary and the exact MCP call plan.
+
+## Repository map
+
+```text
+src/policylineage/
+├── api.py          # FastAPI demo surface
+├── demo.py         # synthetic policy + DataHub-shaped scenario
+├── domain.py       # evidence, policy, catalog, and decision contracts
+├── engine.py       # deterministic rule + required-path evaluation and traversal
+├── evaluation.py   # reproducible expert-designed gold-set benchmark
+├── policy_parser.py # auditable policy-text to typed-rule boundary
+├── store.py        # durable decision and idempotency ledger
+├── integrations/   # DataHub seed, MCP client, context collector, writeback gate
+└── static/         # no-build interactive demo UI
+tests/              # executable behavioral claims
+docs/               # product, architecture, evaluation, and submission strategy
+datahub/             # typed property definitions for the demo instance
+examples/            # stable outputs judges can inspect without running the app
+oss/                 # validated auditable-data-change skill contribution
+```
+
+The upstream-ready Agent Skill lives at
+[`oss/datahub-skills/skills/auditable-data-change`](oss/datahub-skills/skills/auditable-data-change).
+
+## Safety boundary
+
+PolicyLineage is decision support, not legal advice. It cites the source and locator for
+every extracted claim, exposes exceptions and unresolved evidence, requires responsible
+human approval for material actions, and never turns country or identity into a proxy
+for risk. Decisions apply to explicit policy conditions and observed dependencies.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

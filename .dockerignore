@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+.policylineage
+.tmp-*
+__pycache__
+*.pyc
+.coverage
+htmlcov
+tests
+docs
+examples
+oss

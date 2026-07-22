@@ -1,0 +1,178 @@
+{
+  "case_count": 13,
+  "cases": [
+    {
+      "actual_assets": 5,
+      "actual_status": "BLOCK",
+      "affected_assets_exact": true,
+      "category": "clear_match",
+      "expected_assets": 5,
+      "expected_status": "BLOCK",
+      "id": "clear_block",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 0,
+      "actual_status": "ALLOW",
+      "affected_assets_exact": true,
+      "category": "clear_non_match",
+      "expected_assets": 0,
+      "expected_status": "ALLOW",
+      "id": "clear_allow",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 5,
+      "actual_status": "REVIEW",
+      "affected_assets_exact": true,
+      "category": "exception",
+      "expected_assets": 5,
+      "expected_status": "REVIEW",
+      "id": "exception_satisfied",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 5,
+      "actual_status": "BLOCK",
+      "affected_assets_exact": true,
+      "category": "exception",
+      "expected_assets": 5,
+      "expected_status": "BLOCK",
+      "id": "exception_missing",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 0,
+      "actual_status": "REVIEW",
+      "affected_assets_exact": true,
+      "category": "incomplete_graph",
+      "expected_assets": 0,
+      "expected_status": "REVIEW",
+      "id": "incomplete_clear",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 5,
+      "actual_status": "BLOCK",
+      "affected_assets_exact": true,
+      "category": "incomplete_graph",
+      "expected_assets": 5,
+      "expected_status": "BLOCK",
+      "id": "incomplete_match",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 5,
+      "actual_status": "BLOCK",
+      "affected_assets_exact": true,
+      "category": "graph_safety",
+      "expected_assets": 5,
+      "expected_status": "BLOCK",
+      "id": "lineage_cycle",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 4,
+      "actual_status": "BLOCK",
+      "affected_assets_exact": true,
+      "category": "lineage_recall",
+      "expected_assets": 4,
+      "expected_status": "BLOCK",
+      "id": "disconnected_leaf",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 6,
+      "actual_status": "BLOCK",
+      "affected_assets_exact": true,
+      "category": "lineage_recall",
+      "expected_assets": 6,
+      "expected_status": "BLOCK",
+      "id": "fanout",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 5,
+      "actual_status": "BLOCK",
+      "affected_assets_exact": true,
+      "category": "missing_metadata",
+      "expected_assets": 5,
+      "expected_status": "BLOCK",
+      "id": "missing_owner",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 5,
+      "actual_status": "BLOCK",
+      "affected_assets_exact": true,
+      "category": "fairness_guard",
+      "expected_assets": 5,
+      "expected_status": "BLOCK",
+      "id": "identity_invariant",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 6,
+      "actual_status": "BLOCK",
+      "affected_assets_exact": true,
+      "category": "lineage_recall",
+      "expected_assets": 6,
+      "expected_status": "BLOCK",
+      "id": "converging_roots",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 5,
+      "actual_status": "BLOCK",
+      "affected_assets_exact": true,
+      "category": "exception",
+      "expected_assets": 5,
+      "expected_status": "BLOCK",
+      "id": "no_exception_clause",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
+    }
+  ],
+  "generated_at": "2026-07-22T05:08:05.031240+00:00",
+  "limitations": [
+    "Synthetic fixtures validate the compiler boundary, not legal interpretation.",
+    "Live DataHub latency and connector completeness require environment-specific tests."
+  ],
+  "metrics": {
+    "affected_asset_precision": 1.0,
+    "affected_asset_recall": 1.0,
+    "approval_gate_rate": 1.0,
+    "exception_verdict_accuracy": 1.0,
+    "identity_attribute_invariance": 1.0,
+    "incomplete_graph_safe_route_rate": 1.0,
+    "replay_digest_stability": 1.0,
+    "verdict_accuracy": 1.0
+  },
+  "suite": "PolicyLineage expert-designed synthetic gold set",
+  "version": "1.0"
+}
