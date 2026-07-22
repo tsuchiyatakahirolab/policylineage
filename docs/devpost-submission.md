@@ -129,8 +129,9 @@ human review faster because reviewers can see what would falsify the result.
 DataHub, DataHub MCP Server, DataHub Python SDK, FastAPI, Pydantic, SQLite, Python 3.12,
 HTML, CSS, JavaScript, pytest, Ruff, GitHub Actions, and uv.
 
-## Links to complete before submission
+## Published submission links
 
+- Devpost project: <https://devpost.com/software/policylineagepolicylineage>
 - Public repository: <https://github.com/tsuchiyatakahirolab/policylineage>
 - Live demo: <https://tsuchiyatakahirolab.github.io/policylineage/>
 - Public video (2:44):

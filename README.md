@@ -3,6 +3,7 @@
 [![CI](https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/ci.yml/badge.svg)](https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/ci.yml)
 [![Live DataHub](https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/live-datahub.yml/badge.svg)](https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/live-datahub.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Devpost submission](https://img.shields.io/badge/Devpost-Submitted-003E54.svg)](https://devpost.com/software/policylineagepolicylineage)
 
 > **From policy text to provable action across every dependent data and AI asset.**
 
@@ -11,7 +12,7 @@ policy notice into atomic, testable rules; intersects those rules with live meta
 and multi-hop lineage; separates exposure from evidence confidence; and prepares
 human-approved governance actions that write the decision back to DataHub.
 
-It is being built from scratch for **Build with DataHub: The Agent Hackathon 2026**.
+It was built from scratch and submitted to **Build with DataHub: The Agent Hackathon 2026**.
 
 ## The problem
 
