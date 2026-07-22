@@ -81,7 +81,7 @@ The decision exposes the exact multi-hop impact graph, counter-evidence, approva
 writeback plan, and superseded digest rather than collapsing them into a chatbot answer.
 See the [full screenshot sequence](docs/assets/).
 
-**[Watch the 2:44 narrated demo on YouTube](https://youtu.be/aUuFkU5P7Mg)**
+**[Watch the 2:44 audited demo on YouTube](https://youtu.be/TLotmi5aCIM)**
 or follow the exact [recording script](docs/video-production.md).
 
 Or deploy the deterministic public rehearsal with the included Render Blueprint:
@@ -113,7 +113,7 @@ mutate a catalog.
 The manual **Live DataHub integration** GitHub workflow starts DataHub Core in Docker,
 seeds the scenario, launches the official MCP server, performs approved writeback, and
 uploads its evidence report so the full integration can be independently replayed.
-The latest clean-room run is [public and green](https://github.com/tsuchiyatakahirolab/policylineage/actions/runs/29896355245):
+The latest clean-room run is [public and green](https://github.com/tsuchiyatakahirolab/policylineage/actions/runs/29904775513):
 it resolved 8 assets and 7 lineage edges, produced a 6-asset `BLOCK`, executed all three
 approved mutation tools, and verified the resulting tag and typed properties. A compact
 [recorded evidence summary](examples/live-datahub-evidence.json) is committed for judges.
