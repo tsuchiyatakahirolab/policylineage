@@ -36,12 +36,12 @@ Authoritative challenge page: <https://datahub.devpost.com/>
 
 ## Devpost account actions
 
-- [ ] Sign in to Devpost and join the hackathon.
+- [x] Sign in to Devpost and join the hackathon.
 - [ ] Create the PolicyLineage project draft and paste the prepared English copy.
 - [ ] Select **Agents That Do Real Work** as the primary challenge and
   **Open / Wildcard** as the secondary fit when the form permits multiple selections.
 - [ ] Add the public YouTube/Vimeo URL.
-- [ ] Confirm all team and eligibility fields.
+- [x] Confirm all team and eligibility fields.
 - [ ] Submit, then open the public project page in a signed-out session and verify every
   link, image, and video.
 

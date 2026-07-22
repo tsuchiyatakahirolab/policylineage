@@ -134,5 +134,5 @@ HTML, CSS, JavaScript, pytest, Ruff, GitHub Actions, and uv.
 - Public repository: <https://github.com/tsuchiyatakahirolab/policylineage>
 - Live demo: <https://tsuchiyatakahirolab.github.io/policylineage/>
 - Public video (2:44):
-  <https://tsuchiyatakahirolab.github.io/policylineage/assets/policylineage-demo.mp4>
+  <https://youtu.be/aUuFkU5P7Mg>
 - Upstream DataHub Skill PR: <https://github.com/datahub-project/datahub-skills/pull/45>
