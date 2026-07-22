@@ -111,6 +111,9 @@ approved mutation tools, and verified the resulting tag and typed properties. A 
 Sample outputs are available in [`examples/`](examples/), including the stable Operation
 Kintsugi decision summary and the exact MCP call plan.
 
+The requirement-by-requirement [submission checklist](docs/submission-checklist.md)
+links every completed claim to public evidence and keeps account-only actions explicit.
+
 ## Repository map
 
 ```text
