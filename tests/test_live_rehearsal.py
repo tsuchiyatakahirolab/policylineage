@@ -37,9 +37,25 @@ def test_live_rehearsal_retries_until_search_index_is_ready(monkeypatch) -> None
                     "name": "ready",
                     "kind": "Dataset",
                     "platform": "s3",
+                    "properties": {
+                        "technology_class": "quantum_control",
+                        "classification": "controlled",
+                    },
+                },
+                {
+                    "urn": "urn:li:dataJob:(urn:li:dataFlow:(airflow,demo,PROD),export)",
+                    "name": "export",
+                    "kind": "Data Job",
+                    "platform": "airflow",
+                    "properties": {"external_access": True},
+                },
+            ],
+            edges=[
+                {
+                    "upstream": "urn:li:dataset:(urn:li:dataPlatform:s3,ready,PROD)",
+                    "downstream": "urn:li:dataJob:(urn:li:dataFlow:(airflow,demo,PROD),export)",
                 }
             ],
-            edges=[],
             source="datahub-mcp",
         )
 

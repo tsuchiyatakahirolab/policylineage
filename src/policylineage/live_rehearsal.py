@@ -31,7 +31,15 @@ async def _collect_when_indexed(
             query="*",
             filter_expression="tag = urn:li:tag:ControlledTechnicalData",
         )
-        if catalog.assets:
+        has_policy_root = any(
+            asset.properties.get("technology_class") == "quantum_control"
+            and asset.properties.get("classification") == "controlled"
+            for asset in catalog.assets
+        )
+        has_external_surface = any(
+            asset.properties.get("external_access") is True for asset in catalog.assets
+        )
+        if has_policy_root and has_external_surface and catalog.edges and catalog.complete:
             return catalog, attempt
         if attempt < attempts:
             await asyncio.sleep(delay_seconds)

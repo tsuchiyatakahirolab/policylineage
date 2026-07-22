@@ -69,43 +69,33 @@ class FakeSession:
         if name == "search":
             return {"searchResults": [{"entity": ENTITIES[ROOT]}]}
         if name == "get_lineage":
+            current = arguments["urn"]
+            downstream = {
+                ROOT: FEATURES,
+                FEATURES: EXPORT_JOB,
+                EXPORT_JOB: DASHBOARD,
+            }.get(current)
             return {
                 "downstreams": {
                     "hasMore": self.truncated,
-                    "searchResults": [
-                        {
-                            "entity": ENTITIES[FEATURES],
-                            "degree": 1,
-                            "paths": [{"path": [ENTITIES[ROOT], ENTITIES[FEATURES]]}],
-                        },
-                        {
-                            "entity": ENTITIES[EXPORT_JOB],
-                            "degree": 2,
-                            "paths": [
-                                {
-                                    "path": [
-                                        ENTITIES[ROOT],
-                                        ENTITIES[FEATURES],
-                                        ENTITIES[EXPORT_JOB],
-                                    ]
-                                }
-                            ],
-                        },
-                        {
-                            "entity": ENTITIES[DASHBOARD],
-                            "degree": 3,
-                            "paths": [
-                                {
-                                    "path": [
-                                        ENTITIES[ROOT],
-                                        ENTITIES[FEATURES],
-                                        ENTITIES[EXPORT_JOB],
-                                        ENTITIES[DASHBOARD],
-                                    ]
-                                }
-                            ],
-                        },
-                    ],
+                    "searchResults": (
+                        [
+                            {
+                                "entity": ENTITIES[downstream],
+                                "degree": 1,
+                                "paths": [
+                                    {
+                                        "path": [
+                                            ENTITIES[current],
+                                            ENTITIES[downstream],
+                                        ]
+                                    }
+                                ],
+                            }
+                        ]
+                        if downstream
+                        else []
+                    ),
                 }
             }
         if name == "get_entities":
@@ -131,7 +121,16 @@ async def test_collector_reads_real_mcp_shapes_into_catalog_snapshot() -> None:
     assert root.properties["technology_class"] == "quantum_control"
     assert root.properties["fundamental_research_exception_approved"] is False
     assert root.tags == ["ControlledTechnicalData"]
-    assert [name for name, _ in session.calls] == ["search", "get_lineage", "get_entities"]
+    assert [name for name, _ in session.calls] == [
+        "search",
+        "get_lineage",
+        "get_lineage",
+        "get_lineage",
+        "get_entities",
+    ]
+    assert all(
+        arguments["max_hops"] == 1 for name, arguments in session.calls if name == "get_lineage"
+    )
     assert session.calls[0][1] == {
         "query": "/q tag:ControlledTechnicalData",
         "num_results": 50,

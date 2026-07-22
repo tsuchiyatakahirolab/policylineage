@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Iterable
 from typing import Any
 
@@ -57,17 +58,21 @@ class DataHubContextCollector:
         edges: dict[tuple[str, str], LineageEdge] = {}
         warnings: list[str] = []
 
-        for root_urn in root_urns:
-            context_calls.append(
-                f"get_lineage(urn={root_urn!r}, upstream=False, max_hops={max_hops})"
-            )
+        frontier = deque((urn, 0) for urn in root_urns)
+        queried: set[str] = set()
+        while frontier:
+            current_urn, depth = frontier.popleft()
+            if current_urn in queried or depth >= max_hops:
+                continue
+            queried.add(current_urn)
+            context_calls.append(f"get_lineage(urn={current_urn!r}, upstream=False, max_hops=1)")
             try:
                 lineage_payload = await session.call_tool(
                     "get_lineage",
                     {
-                        "urn": root_urn,
+                        "urn": current_urn,
                         "upstream": False,
-                        "max_hops": max_hops,
+                        "max_hops": 1,
                         "max_results": max_results,
                     },
                 )
@@ -76,7 +81,7 @@ class DataHubContextCollector:
                 continue
 
             if _has_more(lineage_payload):
-                warnings.append(f"Lineage response for {root_urn} was truncated")
+                warnings.append(f"Lineage response for {current_urn} was truncated")
 
             downstream_results = _lineage_results(lineage_payload, "downstreams")
             for result in downstream_results:
@@ -95,13 +100,13 @@ class DataHubContextCollector:
                         stubs.setdefault(upstream, {"urn": upstream})
                         stubs.setdefault(downstream, {"urn": downstream})
                 elif target_urn and result.get("degree") == 1:
-                    edges[(root_urn, target_urn)] = LineageEdge(
-                        upstream=root_urn,
+                    edges[(current_urn, target_urn)] = LineageEdge(
+                        upstream=current_urn,
                         downstream=target_urn,
                         transformation="DataHub lineage",
                     )
-                elif target_urn:
-                    warnings.append(f"No explicit path returned for multi-hop asset {target_urn}")
+                if target_urn and depth + 1 < max_hops:
+                    frontier.append((target_urn, depth + 1))
 
         entity_urns = [urn for urn in stubs if not urn.startswith("urn:li:schemaField:")]
         context_calls.append(f"get_entities(urns={len(entity_urns)} assets)")
