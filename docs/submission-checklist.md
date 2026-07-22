@@ -17,7 +17,7 @@ Authoritative challenge page: <https://datahub.devpost.com/>
 - [x] Demonstration video built and verified below three minutes: 2:44, H.264,
   1920×1080, 30 fps, AAC audio.
 - [x] Demonstration video uploaded to YouTube with public visibility:
-  <https://youtu.be/aUuFkU5P7Mg>.
+  <https://youtu.be/TLotmi5aCIM>.
 - [x] Sample decisions, evaluation output, MCP call plan, and live-integration evidence:
   [`examples/`](../examples/)
 
@@ -27,7 +27,7 @@ Authoritative challenge page: <https://datahub.devpost.com/>
   <https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/ci.yml>
 - [x] Production Docker image builds, starts, and passes `/health` in public CI.
 - [x] Clean DataHub Core 1.6.0 plus official MCP closed-loop run is green:
-  <https://github.com/tsuchiyatakahirolab/policylineage/actions/runs/29896355245>
+  <https://github.com/tsuchiyatakahirolab/policylineage/actions/runs/29904775513>
 - [x] Approved `add_tags`, `add_structured_properties`, and `save_document` mutations
   are verified by a post-write MCP read.
 - [x] Fourteen-case expert-designed synthetic regression benchmark is reproducible and its scope
@@ -41,7 +41,7 @@ Authoritative challenge page: <https://datahub.devpost.com/>
 - [x] Create the PolicyLineage project and publish the prepared English copy.
 - [x] Select **Agents That Do Real Work**. The form permits exactly one challenge
   category, so no secondary category was selected.
-- [x] Add the public YouTube URL: <https://youtu.be/aUuFkU5P7Mg>.
+- [x] Add the public YouTube URL: <https://youtu.be/TLotmi5aCIM>.
 - [x] Confirm all team and eligibility fields.
 - [x] Submit and verify the unauthenticated public page returns HTTP 200 with the story,
   embedded video, live demo, repository, OSS PR, and five-image gallery:
