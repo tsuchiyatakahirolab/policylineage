@@ -20,7 +20,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.11"
-          enable-cache: true
+          enable-cache: false
       - name: Install live integration dependencies
         run: uv sync --locked --extra datahub
       - name: Start DataHub Core
