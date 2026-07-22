@@ -30,6 +30,7 @@ jobs:
           cp src/policylineage/static/app.js _site/static/app.js
           cp src/policylineage/static/styles.css _site/static/styles.css
           cp -r src/policylineage/static/fixtures _site/static/fixtures
+          cp -r docs/assets _site/assets
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -69,6 +69,15 @@ The [public static rehearsal](https://tsuchiyatakahirolab.github.io/policylineag
 runs the same compiler-generated BLOCK and ALLOW evidence bundles without credentials.
 Use the FastAPI app for durable approval and live DataHub writeback.
 
+[![PolicyLineage turns a policy notice into a BLOCK decision over DataHub lineage](docs/assets/02-block-decision.png)](https://tsuchiyatakahirolab.github.io/policylineage/)
+
+The decision exposes the exact multi-hop impact graph, counter-evidence, approval-bound
+writeback plan, and superseded digest rather than collapsing them into a chatbot answer.
+See the [full screenshot sequence](docs/assets/).
+
+**[Watch the 2:38 narrated demo](https://tsuchiyatakahirolab.github.io/policylineage/assets/policylineage-demo.mp4)**
+or follow the exact [recording script](docs/video-production.md).
+
 Or deploy the deterministic public rehearsal with the included Render Blueprint:
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/tsuchiyatakahirolab/policylineage)
