@@ -54,7 +54,13 @@ def build_seed_entities() -> list[Entity]:
         description="Derived features for the synthetic calibration model.",
         owners=[OWNER_ML],
         tags=[controlled_tag],
-        custom_properties={"criticality": "tier_1"},
+        custom_properties={
+            "technology_class": "quantum_control",
+            "classification": "controlled",
+            "fundamental_research_exception_approved": "false",
+            "criticality": "tier_1",
+            "classification_inherited_from": str(pulse_sequences.urn),
+        },
         schema=[
             ("sequence_id", "string"),
             ("spectral_entropy", "number"),

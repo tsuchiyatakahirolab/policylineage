@@ -25,8 +25,11 @@ def test_seed_contains_controlled_root_and_lineage_jobs() -> None:
     jobs = [entity for entity in entities if isinstance(entity, DataJob)]
 
     controlled = next(dataset for dataset in datasets if "pulse_sequences" in str(dataset.urn))
+    derived = next(dataset for dataset in datasets if "quantum_features" in str(dataset.urn))
     assert controlled.custom_properties["technology_class"] == "quantum_control"
     assert controlled.custom_properties["fundamental_research_exception_approved"] == "false"
+    assert derived.custom_properties["classification"] == "controlled"
+    assert derived.custom_properties["classification_inherited_from"] == str(controlled.urn)
     assert len(jobs) == 3
     assert all(job.inlets for job in jobs)
     assert all(job.outlets for job in jobs)
