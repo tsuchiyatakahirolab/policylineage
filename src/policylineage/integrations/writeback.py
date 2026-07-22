@@ -26,6 +26,8 @@ class WritebackExecutor:
     ) -> list[dict[str, Any]]:
         if not approved_by.strip():
             raise ApprovalError("A responsible approver is required")
+        if not decision.has_valid_integrity():
+            raise ApprovalError("Evidence bundle integrity check failed")
         if approved_digest != decision.digest:
             raise ApprovalError("Approval digest does not match the reviewed evidence bundle")
 

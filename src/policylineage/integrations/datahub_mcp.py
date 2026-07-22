@@ -44,6 +44,12 @@ class DataHubContextCollector:
             f"search(query={query!r}, filter={filter_expression!r}, num_results={max_results})"
         ]
         search_payload = await session.call_tool("search", search_arguments)
+        warnings: list[str] = []
+        if _has_more(search_payload):
+            warnings.append(
+                f"Search response was truncated at max_results={max_results}; "
+                "root set is incomplete"
+            )
         root_entities = list(_search_entities(search_payload))
         root_urns = [entity["urn"] for entity in root_entities if entity.get("urn")]
         if not root_urns:
@@ -51,18 +57,24 @@ class DataHubContextCollector:
                 assets=[],
                 edges=[],
                 source="datahub-mcp",
+                collection_scope={
+                    "query": query,
+                    "filter": filter_expression,
+                    "max_hops": max_hops,
+                    "max_results": max_results,
+                },
+                complete=not warnings,
+                warnings=warnings,
                 context_calls=context_calls,
             )
 
         stubs = {entity["urn"]: entity for entity in root_entities if entity.get("urn")}
         edges: dict[tuple[str, str], LineageEdge] = {}
-        warnings: list[str] = []
-
         frontier = deque((urn, 0) for urn in root_urns)
         queried: set[str] = set()
         while frontier:
             current_urn, depth = frontier.popleft()
-            if current_urn in queried or depth >= max_hops:
+            if current_urn in queried:
                 continue
             queried.add(current_urn)
             context_calls.append(f"get_lineage(urn={current_urn!r}, upstream=False, max_hops=1)")
@@ -84,6 +96,12 @@ class DataHubContextCollector:
                 warnings.append(f"Lineage response for {current_urn} was truncated")
 
             downstream_results = _lineage_results(lineage_payload, "downstreams")
+            if depth >= max_hops:
+                if downstream_results or _has_more(lineage_payload):
+                    warnings.append(
+                        f"Lineage from {current_urn} continues beyond max_hops={max_hops}"
+                    )
+                continue
             for result in downstream_results:
                 entity = result.get("entity") or {}
                 target_urn = entity.get("urn")
@@ -105,7 +123,7 @@ class DataHubContextCollector:
                         downstream=target_urn,
                         transformation="DataHub lineage",
                     )
-                if target_urn and depth + 1 < max_hops:
+                if target_urn:
                     frontier.append((target_urn, depth + 1))
 
         entity_urns = [urn for urn in stubs if not urn.startswith("urn:li:schemaField:")]
@@ -119,6 +137,8 @@ class DataHubContextCollector:
             for entity in detail_entities
             if isinstance(entity, dict) and entity.get("urn") and not entity.get("error")
         }
+        unresolved_details = sorted(set(entity_urns) - set(details))
+        warnings.extend(f"Entity details unresolved for {urn}" for urn in unresolved_details)
 
         assets = [
             _asset_from_entity(details.get(urn, stubs[urn]))
@@ -139,6 +159,12 @@ class DataHubContextCollector:
             assets=assets,
             edges=valid_edges,
             source="datahub-mcp",
+            collection_scope={
+                "query": query,
+                "filter": filter_expression,
+                "max_hops": max_hops,
+                "max_results": max_results,
+            },
             complete=not warnings,
             warnings=warnings,
             context_calls=context_calls,

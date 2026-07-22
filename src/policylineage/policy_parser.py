@@ -81,7 +81,7 @@ class PolicyTextCompiler:
             "Section 4 → technology_class=quantum_control",
             "Section 4 → classification=controlled",
             "Section 4 transfer condition → reachable external_access=true",
-            "Source metadata → effective_on=2026-08-01",
+            "Source metadata → effective_on=2026-07-01",
         ]
 
         if has_exception:
@@ -127,7 +127,7 @@ class PolicyTextCompiler:
             title=title,
             authority="PolicyLineage demo authority",
             jurisdiction="Demo jurisdiction",
-            effective_on=date(2026, 8, 1),
+            effective_on=date(2026, 7, 1),
             action=DecisionStatus.BLOCK,
             rationale=(
                 "Controlled quantum technical data reaches an externally accessible "

@@ -77,6 +77,10 @@
         "urn": "urn:li:dashboard:(looker,collaboration_health)"
       }
     ],
+    "collection_scope": {
+      "max_hops": "fixture-exhaustive",
+      "query": "/q tag:ControlledTechnicalData"
+    },
     "complete": true,
     "context_calls": [
       "load_fixture(operation_kintsugi)",
@@ -122,15 +126,17 @@
         "title": "Fundamental research exception"
       }
     ],
-    "digest": "sha256:09313bc3e5ce6600f14dd4f09ca00d2f13467553e82be6acac8b7b4369443a3d",
+    "context_digest": "sha256:af2bce3269f7bc98d41901f35abdd509603d8e2a1d3d1c70f0e0e3acb80f8653",
+    "contract_version": "policylineage.decision.v2",
+    "digest": "sha256:f4dd6f81346326019e6ec02418f7957218736edbec49d2e1fe34bf2ac45fd994",
     "evidence_confidence": 0.84,
     "exposure_score": 0.0,
     "exposures": [],
     "findings": [],
-    "generated_at": "2026-07-22T05:29:40.682562Z",
+    "generated_at": "2026-07-22T08:15:51.419653Z",
     "graph_complete": true,
     "graph_warnings": [],
-    "id": "pl-09313bc3e5ce",
+    "id": "pl-af2bce3269f7",
     "policy_title": "Advanced Research Collaboration Control Notice (synthetic)",
     "status": "ALLOW",
     "supporting_evidence": [
@@ -159,10 +165,10 @@
       {
         "entity_urn": null,
         "payload": {
-          "content": "# PolicyLineage decision pl-09313bc3e5ce\n\n**Status:** ALLOW\n\n**Evidence confidence:** 84%\n\nThis record was prepared by PolicyLineage and approved before writeback.",
+          "content": "# PolicyLineage decision pl-af2bce3269f7\n\n**Status:** ALLOW\n\n**Evidence confidence:** 84%\n\nThis record was prepared by PolicyLineage and approved before writeback.",
           "document_type": "Decision",
           "related_assets": [],
-          "title": "PolicyLineage decision pl-09313bc3e5ce",
+          "title": "PolicyLineage decision pl-af2bce3269f7",
           "topics": [
             "PolicyLineage",
             "ALLOW",
@@ -175,8 +181,8 @@
     ]
   },
   "revalidation": {
-    "prior_decision_id": "pl-2c6b34acb404",
-    "prior_digest": "sha256:2c6b34acb404cdadc9c456f528df9975ac17c7ff3b2e0a9aa6fae1418c521c0d",
+    "prior_decision_id": "pl-d2774c08ea90",
+    "prior_digest": "sha256:790b94461ed03ac6d0fb047a3b06d82b2a7385be7d2dee397824aace285cc125",
     "prior_status": "BLOCK",
     "reason": "Controlled source replaced with approved public benchmark fixture",
     "status_transition": "BLOCK \u2192 ALLOW",
@@ -192,7 +198,7 @@
       "Section 4 \u2192 technology_class=quantum_control",
       "Section 4 \u2192 classification=controlled",
       "Section 4 transfer condition \u2192 reachable external_access=true",
-      "Source metadata \u2192 effective_on=2026-08-01",
+      "Source metadata \u2192 effective_on=2026-07-01",
       "Section 7 \u2192 fundamental_research_exception_approved=true exception",
       "Guidance retrieval \u2192 unrecorded exceptions remain unsatisfied"
     ],

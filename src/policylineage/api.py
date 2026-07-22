@@ -1,8 +1,10 @@
 import os
+import secrets
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -62,6 +64,21 @@ def get_store() -> DecisionStore:
 
 def _enabled(name: str) -> bool:
     return os.getenv(name, "false").lower() in {"1", "true", "yes", "on"}
+
+
+def require_datahub_access(
+    authorization: Annotated[str | None, Header()] = None,
+) -> None:
+    """Protect live catalog reads and writes; synthetic demo mode remains public."""
+
+    if os.getenv("POLICYLINEAGE_CATALOG_MODE", "demo") != "datahub":
+        return
+    expected = os.getenv("POLICYLINEAGE_API_TOKEN")
+    if not expected:
+        raise HTTPException(status_code=503, detail="Live API authentication is not configured")
+    scheme, _, credential = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not secrets.compare_digest(credential, expected):
+        raise HTTPException(status_code=401, detail="Live DataHub access denied")
 
 
 def _response(
@@ -128,7 +145,10 @@ def demo() -> dict:
 
 
 @app.post("/api/analyze")
-async def analyze(request: AnalyzeRequest) -> dict:
+async def analyze(
+    request: AnalyzeRequest,
+    _access: Annotated[None, Depends(require_datahub_access)],
+) -> dict:
     mode = os.getenv("POLICYLINEAGE_CATALOG_MODE", "demo")
     if mode == "demo":
         catalog = demo_catalog()
@@ -165,7 +185,11 @@ async def analyze(request: AnalyzeRequest) -> dict:
 
 
 @app.post("/api/decisions/{decision_id}/remediate")
-def remediate(decision_id: str, request: RemediationRequest) -> dict:
+def remediate(
+    decision_id: str,
+    request: RemediationRequest,
+    _access: Annotated[None, Depends(require_datahub_access)],
+) -> dict:
     store = get_store()
     try:
         prior = store.get(decision_id)
@@ -223,7 +247,11 @@ def remediate(decision_id: str, request: RemediationRequest) -> dict:
 
 
 @app.post("/api/decisions/{decision_id}/approve")
-async def approve(decision_id: str, request: ApprovalRequest) -> dict:
+async def approve(
+    decision_id: str,
+    request: ApprovalRequest,
+    _access: Annotated[None, Depends(require_datahub_access)],
+) -> dict:
     store = get_store()
     try:
         decision = store.get(decision_id)
@@ -246,6 +274,12 @@ async def approve(decision_id: str, request: ApprovalRequest) -> dict:
         expected_secret = os.getenv("POLICYLINEAGE_APPROVAL_SECRET")
         if not expected_secret or request.approval_secret != expected_secret:
             raise HTTPException(status_code=403, detail="Live writeback approval denied")
+        approved_by = os.getenv("POLICYLINEAGE_APPROVER_ID")
+        if not approved_by:
+            raise HTTPException(
+                status_code=503,
+                detail="Server-derived live approver identity is not configured",
+            )
         mcp_url = os.getenv("DATAHUB_MCP_URL")
         if not mcp_url:
             raise HTTPException(status_code=503, detail="DATAHUB_MCP_URL is not configured")
@@ -279,7 +313,7 @@ async def approve(decision_id: str, request: ApprovalRequest) -> dict:
             results = await WritebackExecutor(store).execute(
                 session,
                 decision=fresh_decision,
-                approved_by=request.approved_by,
+                approved_by=approved_by,
                 approved_digest=request.digest,
             )
         return {

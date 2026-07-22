@@ -1,6 +1,8 @@
 {
-  "decision_id": "pl-2c6b34acb404",
-  "digest": "sha256:2c6b34acb404cdadc9c456f528df9975ac17c7ff3b2e0a9aa6fae1418c521c0d",
+  "decision_id": "pl-d2774c08ea90",
+  "digest": "sha256:790b94461ed03ac6d0fb047a3b06d82b2a7385be7d2dee397824aace285cc125",
+  "context_digest": "sha256:d2774c08ea9054d7e4c0d8bc5ed9f6bb1b45a4a5ecbdd8fd9b34f225d14be140",
+  "contract_version": "policylineage.decision.v2",
   "status": "BLOCK",
   "policy": "Advanced Research Collaboration Control Notice (synthetic)",
   "evidence_confidence": 0.84,
@@ -16,5 +18,5 @@
     "add_structured_properties",
     "save_document"
   ],
-  "approval_requirement": "The approver must acknowledge this exact SHA-256 digest."
+  "approval_requirement": "The approver must acknowledge this exact SHA-256 digest, which covers the ordered writeback plan and contract version."
 }

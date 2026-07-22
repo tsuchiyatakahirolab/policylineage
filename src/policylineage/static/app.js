@@ -23,8 +23,17 @@ async function loadDemo() {
   }
   $("#policy-text").value = payload.scenario.policy_text;
   $("#disclaimer").textContent = payload.scenario.disclaimer;
+  $("#live-auth").classList.toggle("hidden", runtimeConfig.catalog_mode !== "datahub");
   $("#live-approval").classList.toggle("hidden", !runtimeConfig.writeback_enabled);
   updateRuntimeStatus();
+}
+
+function apiHeaders() {
+  const headers = { "Content-Type": "application/json" };
+  if (runtimeConfig.catalog_mode === "datahub") {
+    headers.Authorization = `Bearer ${$("#api-token").value}`;
+  }
+  return headers;
 }
 
 function updateRuntimeStatus() {
@@ -115,7 +124,7 @@ $("#analyze-button").addEventListener("click", async () => {
       const [response] = await Promise.all([
         fetch("/api/analyze", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: apiHeaders(),
           body: JSON.stringify({
             query: "/q tag:ControlledTechnicalData",
             policy_text: $("#policy-text").value,
@@ -153,7 +162,7 @@ $("#approval-button").addEventListener("click", async (event) => {
     }
     const response = await fetch(`/api/decisions/${decision.id}/approve`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: apiHeaders(),
       body: JSON.stringify({
         approved_by: "demo.responsible.officer",
         digest: decision.digest,
@@ -186,7 +195,7 @@ $("#remediation-button").addEventListener("click", async (event) => {
       ? await fetch("./static/fixtures/allow.json")
       : await fetch(`/api/decisions/${prior.id}/remediate`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         body: JSON.stringify({
           digest: prior.digest,
           policy_text: $("#policy-text").value,

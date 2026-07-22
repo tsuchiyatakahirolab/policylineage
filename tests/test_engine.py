@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from policylineage.demo import demo_catalog, demo_evidence, demo_rules
 from policylineage.domain import DecisionStatus
@@ -107,3 +107,19 @@ def test_writeback_payloads_match_official_mcp_tool_contracts() -> None:
     assert set(decision.writeback_plan[0].payload) == {"tag_urns", "entity_urns"}
     assert set(decision.writeback_plan[1].payload) == {"property_values", "entity_urns"}
     assert decision.writeback_plan[2].payload["document_type"] == "Decision"
+
+
+def test_rule_before_effective_date_routes_to_review() -> None:
+    rules = demo_rules()
+    rules[0].effective_on = date(2026, 8, 1)
+
+    decision = PolicyCompiler().compile(
+        rules=rules,
+        evidence=demo_evidence(),
+        catalog=demo_catalog(),
+        as_of=date(2026, 7, 22),
+    )
+
+    assert decision.status == DecisionStatus.REVIEW
+    assert decision.findings[0].exception_state == "not_yet_effective"
+    assert "2026-08-01" in decision.findings[0].rationale

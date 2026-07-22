@@ -37,6 +37,11 @@ evidence, catalog, lineage, decision, and mutation-plan content. Volatile retrie
 observation timestamps are excluded so an unchanged re-read preserves the digest; a
 policy, asset, lineage, completeness, or mutation change invalidates it.
 
+The `policylineage.decision.v2` contract stores a context digest inside the decision and
+then hashes every approval-visible field, including the complete ordered MCP writeback
+plan and contract version. The executor recomputes this approval digest immediately
+before mutation.
+
 ## Runtime components
 
 | Component | Hackathon responsibility | Failure behavior |
@@ -68,3 +73,5 @@ setup and hosting failure modes. A live DataHub Core instance is seeded separate
 accessed through a service-account-scoped MCP server. `POLICYLINEAGE_CATALOG_MODE=demo`
 keeps a no-secret fallback; `datahub` mode exercises the real integration. CI builds the
 production Docker image, starts it, and verifies its health endpoint on every push.
+Live mode requires `POLICYLINEAGE_API_TOKEN`; writeback additionally uses a
+server-configured `POLICYLINEAGE_APPROVER_ID` and approval secret.

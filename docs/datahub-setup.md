@@ -62,6 +62,7 @@ them unless its own approval gate is enabled and the reviewed bundle digest matc
 ```powershell
 $env:POLICYLINEAGE_CATALOG_MODE = "datahub"
 $env:DATAHUB_MCP_URL = "http://localhost:8000/mcp"
+$env:POLICYLINEAGE_API_TOKEN = "replace-with-a-local-api-token"
 $env:POLICYLINEAGE_WRITEBACK_ENABLED = "false"
 uv run policylineage
 ```
@@ -77,12 +78,14 @@ Do this only on the synthetic demo instance:
 ```powershell
 $env:POLICYLINEAGE_WRITEBACK_ENABLED = "true"
 $env:POLICYLINEAGE_APPROVAL_SECRET = "replace-with-a-local-demo-secret"
+$env:POLICYLINEAGE_APPROVER_ID = "responsible.officer@example.org"
 uv run policylineage
 ```
 
-The approval request must include that secret and the exact SHA-256 digest shown in the
-UI. Successful writes are recorded in `.policylineage/audit.db`. A repeated, concurrent,
-or failed writeback is never silently retried.
+Enter the local API token and approval secret in the UI. The approval request must include
+the exact SHA-256 digest shown; the trusted server supplies the approver identity.
+Successful writes are recorded in `.policylineage/audit.db`. A repeated, concurrent, or
+failed writeback is never silently retried.
 
 ## DataHub tools exercised
 

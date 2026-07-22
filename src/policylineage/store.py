@@ -28,6 +28,8 @@ class DecisionStore:
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path)
         connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("PRAGMA busy_timeout = 5000")
         return connection
 
     def _initialize(self) -> None:
@@ -69,15 +71,14 @@ class DecisionStore:
             )
 
     def put(self, decision: DecisionBundle) -> None:
+        if not decision.has_valid_integrity():
+            raise WritebackConflictError("Refusing to store an invalid evidence bundle")
         with self._connect() as connection:
             connection.execute(
                 """
                 INSERT INTO decisions (id, digest, bundle_json, created_at)
                 VALUES (?, ?, ?, ?)
-                ON CONFLICT(id) DO UPDATE SET
-                    digest = excluded.digest,
-                    bundle_json = excluded.bundle_json,
-                    created_at = excluded.created_at
+                ON CONFLICT(id) DO NOTHING
                 """,
                 (
                     decision.id,
@@ -85,6 +86,13 @@ class DecisionStore:
                     decision.model_dump_json(),
                     decision.generated_at.isoformat(),
                 ),
+            )
+            existing = connection.execute(
+                "SELECT digest FROM decisions WHERE id = ?", (decision.id,)
+            ).fetchone()
+        if existing is not None and existing["digest"] != decision.digest:
+            raise WritebackConflictError(
+                f"Decision id collision for immutable record {decision.id}"
             )
 
     def get(self, decision_id: str) -> DecisionBundle:
@@ -102,12 +110,18 @@ class DecisionStore:
                 """
                 INSERT INTO analysis_contexts (decision_id, query, policy_text)
                 VALUES (?, ?, ?)
-                ON CONFLICT(decision_id) DO UPDATE SET
-                    query = excluded.query,
-                    policy_text = excluded.policy_text
+                ON CONFLICT(decision_id) DO NOTHING
                 """,
                 (decision_id, query, policy_text),
             )
+            existing = connection.execute(
+                "SELECT query, policy_text FROM analysis_contexts WHERE decision_id = ?",
+                (decision_id,),
+            ).fetchone()
+        if existing is not None and (
+            existing["query"] != query or existing["policy_text"] != policy_text
+        ):
+            raise WritebackConflictError(f"Analysis context for {decision_id} is immutable")
 
     def context(self, decision_id: str) -> dict[str, str]:
         with self._connect() as connection:

@@ -92,6 +92,10 @@ def demo_catalog() -> CatalogSnapshot:
         assets=assets,
         edges=edges,
         source="demo",
+        collection_scope={
+            "query": "/q tag:ControlledTechnicalData",
+            "max_hops": "fixture-exhaustive",
+        },
         observed_at=DEMO_OBSERVED_AT,
         context_calls=["load_fixture(operation_kintsugi)"],
     )

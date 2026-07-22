@@ -1,9 +1,16 @@
 {
-  "case_count": 13,
+  "case_count": 14,
   "cases": [
     {
       "actual_assets": 5,
       "actual_status": "BLOCK",
+      "actual_urns": [
+        "urn:li:dashboard:(looker,collaboration_health)",
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
       "affected_assets_exact": true,
       "category": "clear_match",
       "expected_assets": 5,
@@ -16,6 +23,7 @@
     {
       "actual_assets": 0,
       "actual_status": "ALLOW",
+      "actual_urns": [],
       "affected_assets_exact": true,
       "category": "clear_non_match",
       "expected_assets": 0,
@@ -28,6 +36,13 @@
     {
       "actual_assets": 5,
       "actual_status": "REVIEW",
+      "actual_urns": [
+        "urn:li:dashboard:(looker,collaboration_health)",
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
       "affected_assets_exact": true,
       "category": "exception",
       "expected_assets": 5,
@@ -40,6 +55,13 @@
     {
       "actual_assets": 5,
       "actual_status": "BLOCK",
+      "actual_urns": [
+        "urn:li:dashboard:(looker,collaboration_health)",
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
       "affected_assets_exact": true,
       "category": "exception",
       "expected_assets": 5,
@@ -52,6 +74,7 @@
     {
       "actual_assets": 0,
       "actual_status": "REVIEW",
+      "actual_urns": [],
       "affected_assets_exact": true,
       "category": "incomplete_graph",
       "expected_assets": 0,
@@ -64,6 +87,13 @@
     {
       "actual_assets": 5,
       "actual_status": "BLOCK",
+      "actual_urns": [
+        "urn:li:dashboard:(looker,collaboration_health)",
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
       "affected_assets_exact": true,
       "category": "incomplete_graph",
       "expected_assets": 5,
@@ -76,6 +106,13 @@
     {
       "actual_assets": 5,
       "actual_status": "BLOCK",
+      "actual_urns": [
+        "urn:li:dashboard:(looker,collaboration_health)",
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
       "affected_assets_exact": true,
       "category": "graph_safety",
       "expected_assets": 5,
@@ -88,6 +125,12 @@
     {
       "actual_assets": 4,
       "actual_status": "BLOCK",
+      "actual_urns": [
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
       "affected_assets_exact": true,
       "category": "lineage_recall",
       "expected_assets": 4,
@@ -100,6 +143,14 @@
     {
       "actual_assets": 6,
       "actual_status": "BLOCK",
+      "actual_urns": [
+        "urn:li:dashboard:(looker,collaboration_health)",
+        "urn:li:dashboard:(looker,external_transfer_audit)",
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
       "affected_assets_exact": true,
       "category": "lineage_recall",
       "expected_assets": 6,
@@ -112,6 +163,13 @@
     {
       "actual_assets": 5,
       "actual_status": "BLOCK",
+      "actual_urns": [
+        "urn:li:dashboard:(looker,collaboration_health)",
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
       "affected_assets_exact": true,
       "category": "missing_metadata",
       "expected_assets": 5,
@@ -124,6 +182,13 @@
     {
       "actual_assets": 5,
       "actual_status": "BLOCK",
+      "actual_urns": [
+        "urn:li:dashboard:(looker,collaboration_health)",
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
       "affected_assets_exact": true,
       "category": "fairness_guard",
       "expected_assets": 5,
@@ -136,6 +201,14 @@
     {
       "actual_assets": 6,
       "actual_status": "BLOCK",
+      "actual_urns": [
+        "urn:li:dashboard:(looker,collaboration_health)",
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,backup_pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
       "affected_assets_exact": true,
       "category": "lineage_recall",
       "expected_assets": 6,
@@ -148,6 +221,13 @@
     {
       "actual_assets": 5,
       "actual_status": "BLOCK",
+      "actual_urns": [
+        "urn:li:dashboard:(looker,collaboration_health)",
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
       "affected_assets_exact": true,
       "category": "exception",
       "expected_assets": 5,
@@ -156,9 +236,28 @@
       "replay_digest_stable": true,
       "status_correct": true,
       "writes_approval_gated": true
+    },
+    {
+      "actual_assets": 5,
+      "actual_status": "REVIEW",
+      "actual_urns": [
+        "urn:li:dashboard:(looker,collaboration_health)",
+        "urn:li:dataJob:(airflow,partner_export,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
+        "urn:li:dataset:(urn:li:dataPlatform:snowflake,quantum_features,PROD)",
+        "urn:li:mlModel:(urn:li:dataPlatform:mlflow,calibration_model_v4,PROD)"
+      ],
+      "affected_assets_exact": true,
+      "category": "temporal_boundary",
+      "expected_assets": 5,
+      "expected_status": "REVIEW",
+      "id": "not_yet_effective",
+      "replay_digest_stable": true,
+      "status_correct": true,
+      "writes_approval_gated": true
     }
   ],
-  "generated_at": "2026-07-22T05:08:05.031240+00:00",
+  "generated_at": "2026-07-22T08:13:13.391438+00:00",
   "limitations": [
     "Synthetic fixtures validate the compiler boundary, not legal interpretation.",
     "Live DataHub latency and connector completeness require environment-specific tests."

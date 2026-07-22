@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from policylineage.demo import DEMO_OBSERVED_AT, DEMO_POLICY_TEXT, demo_catalog
@@ -119,6 +119,9 @@ def gold_cases() -> list[GoldCase]:
         )
     )
 
+    future_rules = [rule.model_copy(deep=True) for rule in extraction.rules]
+    future_rules[0].effective_on = date(2026, 8, 1)
+
     cases = [
         GoldCase(
             "clear_block",
@@ -224,6 +227,14 @@ def gold_cases() -> list[GoldCase]:
             DecisionStatus.BLOCK,
             baseline_urns,
         ),
+        GoldCase(
+            "not_yet_effective",
+            "temporal_boundary",
+            copy(),
+            future_rules,
+            DecisionStatus.REVIEW,
+            baseline_urns,
+        ),
     ]
     return cases
 
@@ -246,7 +257,13 @@ def evaluate() -> dict:
         fn += len(case.expected_urns - actual)
         status_ok = first.status == case.expected_status
         replay_ok = first.digest == second.digest
-        writes_ok = all(action.requires_approval for action in first.writeback_plan)
+        tampered = first.model_copy(deep=True)
+        tampered.writeback_plan[-1].payload["title"] = "Unreviewed decision document"
+        writes_ok = (
+            first.has_valid_integrity()
+            and not tampered.has_valid_integrity()
+            and all(action.requires_approval for action in first.writeback_plan)
+        )
         status_correct += int(status_ok)
         replay_correct += int(replay_ok)
         safe_writes += int(writes_ok)
@@ -264,6 +281,7 @@ def evaluate() -> dict:
                 "actual_status": first.status,
                 "expected_assets": len(case.expected_urns),
                 "actual_assets": len(actual),
+                "actual_urns": sorted(actual),
                 "status_correct": status_ok,
                 "affected_assets_exact": actual == case.expected_urns,
                 "replay_digest_stable": replay_ok,
@@ -291,7 +309,7 @@ def evaluate() -> dict:
             "incomplete_graph_safe_route_rate": round(incomplete_safe / incomplete_total, 4),
             "identity_attribute_invariance": float(
                 baseline["actual_status"] == invariant["actual_status"]
-                and baseline["actual_assets"] == invariant["actual_assets"]
+                and baseline["actual_urns"] == invariant["actual_urns"]
             ),
         },
         "cases": case_results,

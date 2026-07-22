@@ -77,6 +77,10 @@
         "urn": "urn:li:dashboard:(looker,collaboration_health)"
       }
     ],
+    "collection_scope": {
+      "max_hops": "fixture-exhaustive",
+      "query": "/q tag:ControlledTechnicalData"
+    },
     "complete": true,
     "context_calls": [
       "load_fixture(operation_kintsugi)"
@@ -197,7 +201,9 @@
         "title": "Fundamental research exception"
       }
     ],
-    "digest": "sha256:2c6b34acb404cdadc9c456f528df9975ac17c7ff3b2e0a9aa6fae1418c521c0d",
+    "context_digest": "sha256:d2774c08ea9054d7e4c0d8bc5ed9f6bb1b45a4a5ecbdd8fd9b34f225d14be140",
+    "contract_version": "policylineage.decision.v2",
+    "digest": "sha256:790b94461ed03ac6d0fb047a3b06d82b2a7385be7d2dee397824aace285cc125",
     "evidence_confidence": 0.84,
     "exposure_score": 100.0,
     "exposures": [
@@ -264,10 +270,10 @@
         "status": "BLOCK"
       }
     ],
-    "generated_at": "2026-07-22T05:29:40.680564Z",
+    "generated_at": "2026-07-22T08:15:51.414659Z",
     "graph_complete": true,
     "graph_warnings": [],
-    "id": "pl-2c6b34acb404",
+    "id": "pl-d2774c08ea90",
     "policy_title": "Advanced Research Collaboration Control Notice (synthetic)",
     "status": "BLOCK",
     "supporting_evidence": [
@@ -322,7 +328,7 @@
           ],
           "property_values": {
             "urn:li:structuredProperty:policylineage.decisionId": [
-              "pl-2c6b34acb404"
+              "pl-d2774c08ea90"
             ],
             "urn:li:structuredProperty:policylineage.evidenceConfidence": [
               0.84
@@ -338,7 +344,7 @@
       {
         "entity_urn": null,
         "payload": {
-          "content": "# PolicyLineage decision pl-2c6b34acb404\n\n**Status:** BLOCK\n\n**Evidence confidence:** 84%\n\nThis record was prepared by PolicyLineage and approved before writeback.",
+          "content": "# PolicyLineage decision pl-d2774c08ea90\n\n**Status:** BLOCK\n\n**Evidence confidence:** 84%\n\nThis record was prepared by PolicyLineage and approved before writeback.",
           "document_type": "Decision",
           "related_assets": [
             "urn:li:dataset:(urn:li:dataPlatform:s3,pulse_sequences,PROD)",
@@ -347,7 +353,7 @@
             "urn:li:dataJob:(airflow,partner_export,PROD)",
             "urn:li:dashboard:(looker,collaboration_health)"
           ],
-          "title": "PolicyLineage decision pl-2c6b34acb404",
+          "title": "PolicyLineage decision pl-d2774c08ea90",
           "topics": [
             "PolicyLineage",
             "BLOCK",
@@ -368,7 +374,7 @@
       "Section 4 \u2192 technology_class=quantum_control",
       "Section 4 \u2192 classification=controlled",
       "Section 4 transfer condition \u2192 reachable external_access=true",
-      "Source metadata \u2192 effective_on=2026-08-01",
+      "Source metadata \u2192 effective_on=2026-07-01",
       "Section 7 \u2192 fundamental_research_exception_approved=true exception",
       "Guidance retrieval \u2192 unrecorded exceptions remain unsatisfied"
     ],
