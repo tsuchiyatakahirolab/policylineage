@@ -4,7 +4,7 @@ This synthetic notice contains a restriction on controlled quantum-control data,
 
 Now we compile against DataHub. The verdict is BLOCK. Five assets are affected. Operational exposure is one hundred, while evidence confidence is eighty-four percent. Those numbers answer different questions, so we never merge them into an opaque risk score.
 
-The official DataHub MCP server supplies governed properties, owners, and lineage. PolicyLineage follows the controlled S3 source through the Snowflake feature table, Airflow jobs, an MLflow model artifact, the external partner snapshot, and its dashboard. This is not another lineage viewer. The policy clause has become an executable query over the organization graph.
+This public rehearsal uses a compiler-generated, DataHub-shaped snapshot so every judge can run it without credentials. PolicyLineage follows the controlled S3 source through the Snowflake feature table, Airflow jobs, an MLflow model artifact, the external partner snapshot, and its dashboard. The separate green clean-room workflow performs the same operation through the official DataHub MCP server. This is not another lineage viewer. The policy clause has become an executable query over the organization graph.
 
 Every semantic mapping is visible. The evidence ledger keeps the restriction, the exception, exact source locators, and the guidance that an unrecorded exception is not approved. If lineage is truncated or context is missing, PolicyLineage routes the case to human review. Missing evidence can never silently produce ALLOW.
 

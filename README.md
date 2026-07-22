@@ -75,7 +75,7 @@ The decision exposes the exact multi-hop impact graph, counter-evidence, approva
 writeback plan, and superseded digest rather than collapsing them into a chatbot answer.
 See the [full screenshot sequence](docs/assets/).
 
-**[Watch the 2:38 narrated demo](https://tsuchiyatakahirolab.github.io/policylineage/assets/policylineage-demo.mp4)**
+**[Watch the 2:44 narrated demo](https://tsuchiyatakahirolab.github.io/policylineage/assets/policylineage-demo.mp4)**
 or follow the exact [recording script](docs/video-production.md).
 
 Or deploy the deterministic public rehearsal with the included Render Blueprint:
