@@ -132,6 +132,23 @@ async def test_collector_reads_real_mcp_shapes_into_catalog_snapshot() -> None:
     assert root.properties["fundamental_research_exception_approved"] is False
     assert root.tags == ["ControlledTechnicalData"]
     assert [name for name, _ in session.calls] == ["search", "get_lineage", "get_entities"]
+    assert session.calls[0][1] == {
+        "query": "/q tag:ControlledTechnicalData",
+        "num_results": 50,
+    }
+
+
+@pytest.mark.anyio
+async def test_collector_passes_official_exact_filter_syntax() -> None:
+    session = FakeSession()
+
+    await DataHubContextCollector().collect(
+        session,
+        query="*",
+        filter_expression="tag = urn:li:tag:ControlledTechnicalData",
+    )
+
+    assert session.calls[0][1]["filter"] == "tag = urn:li:tag:ControlledTechnicalData"
 
 
 @pytest.mark.anyio

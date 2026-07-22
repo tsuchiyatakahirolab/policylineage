@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 from pathlib import Path
+from typing import Any
 
 from policylineage.demo import DEMO_POLICY_TEXT
 from policylineage.domain import DecisionStatus
@@ -13,6 +14,28 @@ from policylineage.integrations.mcp_client import connect_datahub_mcp
 from policylineage.integrations.writeback import WritebackExecutor
 from policylineage.policy_parser import PolicyTextCompiler
 from policylineage.store import DecisionStore
+
+
+async def _collect_when_indexed(
+    session: Any,
+    *,
+    attempts: int = 12,
+    delay_seconds: float = 3,
+) -> tuple[Any, int]:
+    """Wait for DataHub's asynchronous search index, with a strict upper bound."""
+
+    collector = DataHubContextCollector()
+    for attempt in range(1, attempts + 1):
+        catalog = await collector.collect(
+            session,
+            query="*",
+            filter_expression="tag = urn:li:tag:ControlledTechnicalData",
+        )
+        if catalog.assets:
+            return catalog, attempt
+        if attempt < attempts:
+            await asyncio.sleep(delay_seconds)
+    return catalog, attempts
 
 
 async def rehearse(*, mcp_url: str, report_path: Path, audit_path: Path) -> dict:
@@ -26,7 +49,8 @@ async def rehearse(*, mcp_url: str, report_path: Path, audit_path: Path) -> dict
             if missing_writes:
                 raise AssertionError(f"Missing mutation tools: {sorted(missing_writes)}")
 
-            catalog = await DataHubContextCollector().collect(session)
+            catalog, search_attempts = await _collect_when_indexed(session)
+            report["search_index_attempts"] = search_attempts
             report["catalog"] = catalog.model_dump(mode="json")
             if not catalog.assets:
                 raise AssertionError("DataHub MCP returned no seeded assets")

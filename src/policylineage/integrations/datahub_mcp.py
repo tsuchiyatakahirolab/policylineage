@@ -22,6 +22,7 @@ class DataHubContextCollector:
         session: ToolSession,
         *,
         query: str = "/q tag:ControlledTechnicalData",
+        filter_expression: str | None = None,
         max_hops: int = 3,
         max_results: int = 50,
     ) -> CatalogSnapshot:
@@ -32,10 +33,16 @@ class DataHubContextCollector:
                 f"DataHub MCP server is missing required read tools: {sorted(missing)}"
             )
 
-        context_calls = [f"search(query={query!r}, num_results={max_results})"]
-        search_payload = await session.call_tool(
-            "search", {"query": query, "num_results": max_results}
-        )
+        search_arguments: dict[str, Any] = {
+            "query": query,
+            "num_results": max_results,
+        }
+        if filter_expression:
+            search_arguments["filter"] = filter_expression
+        context_calls = [
+            f"search(query={query!r}, filter={filter_expression!r}, num_results={max_results})"
+        ]
+        search_payload = await session.call_tool("search", search_arguments)
         root_entities = list(_search_entities(search_payload))
         root_urns = [entity["urn"] for entity in root_entities if entity.get("urn")]
         if not root_urns:
