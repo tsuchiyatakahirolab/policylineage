@@ -24,8 +24,8 @@ zero-failure backup. Keep the pointer still except during the named actions.
 3. Record the browser sequence in one take; record narration separately if needed.
 4. Cut pauses, but do not speed through evidence or the approval digest.
 5. Export H.264 MP4, 1080p, with a final duration below 3:00.
-6. Upload as an unlisted or public YouTube/Vimeo video and replace the `TBD` in
-   `docs/devpost-submission.md`.
+6. Upload with public visibility to YouTube or Vimeo and replace the temporary Pages MP4
+   URL in `docs/devpost-submission.md`.
 
 ## Approved visual assets
 

@@ -11,7 +11,7 @@
 | Jul 29–30 | Approval-gated writeback | DataHub visibly receives tags, properties, and decision document |
 | Jul 31–Aug 1 | Recompile and invalidation | changed source/metadata expires prior decision |
 | Aug 2–3 | Remediation branch + failure handling | safe replacement changes verdict; partial graph routes to REVIEW |
-| Aug 4–5 | `auditable-data-change` DataHub skill contribution | completed early: validator passes; upstream draft PR #45 open |
+| Aug 4–5 | `auditable-data-change` DataHub skill contribution | completed early: validator passes; upstream PR #45 ready for review |
 | Aug 6 | Expert gold set and benchmark | metrics table generated from fixtures |
 | Aug 7 | Hosted clean-room rehearsal | new browser/session completes demo without local state |
 | Aug 8 | English README, diagrams, screenshots, video v1 | external reviewer understands value in under 60 seconds |

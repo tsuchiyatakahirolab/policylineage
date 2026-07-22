@@ -103,8 +103,8 @@ same as “no dependencies exist,” so an incomplete graph can never silently p
   affected-asset precision/recall, exception accuracy, replay stability, approval-gate
   rate, incomplete-graph safe routing, and identity-attribute invariance.
 - 37 executable tests and 83% Python coverage at the current submission checkpoint.
-- A validated reusable `auditable-data-change` Agent Skill prepared as an upstream
-  DataHub Skills contribution.
+- A validated reusable `auditable-data-change` Agent Skill submitted as upstream
+  [DataHub Skills PR #45](https://github.com/datahub-project/datahub-skills/pull/45).
 
 These benchmark results validate the published synthetic fixtures and compiler boundary;
 they are not claims of legal accuracy.

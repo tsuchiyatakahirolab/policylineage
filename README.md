@@ -43,8 +43,8 @@ capabilities as the organization graph and adds a missing policy decision layer:
 - **Falsifiable by design:** supporting evidence and exception/counter-evidence remain visible.
 - **Deterministic gate:** an LLM may extract proposed rules; a testable rule engine owns the verdict.
 - **Two scores, never conflated:** operational exposure and evidentiary confidence are separate.
-- **Closed-loop governance:** proposed tags, structured properties, decision documents, owners,
-  and assertions return to DataHub after explicit human approval.
+- **Closed-loop governance:** proposed tags, structured properties, and a decision document
+  return to DataHub after explicit human approval.
 - **Time-aware:** policy, asset, and decision versions produce a digestible evidence bundle that
   can later be invalidated when upstream facts change.
 

@@ -55,6 +55,7 @@ completeness.
 
 ## Demo instrumentation
 
-The final UI will expose stage timing, MCP calls, graph coverage, evidence coverage, and
-writeback results. A downloadable JSON evidence bundle in `examples/` gives judges the
-complete output even if they do not run the live service.
+The UI exposes MCP/context calls, graph coverage, policy mapping, evidence confidence,
+exposure, the writeback preview, and the exact decision digest. A downloadable JSON
+evidence bundle and captured live-DataHub summary in `examples/` give judges inspectable
+outputs even if they do not run the live service.

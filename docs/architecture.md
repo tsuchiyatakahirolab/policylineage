@@ -45,13 +45,13 @@ policy, asset, lineage, completeness, or mutation change invalidates it.
 | Falsification pass | Search for exceptions and challenging evidence | Absence lowers confidence; it does not prove the claim |
 | DataHub context adapter | Search assets, retrieve schema/governance, traverse lineage | Partial graph is explicitly marked and blocks high-impact automation |
 | Policy compiler | Evaluate rules and calculate exposure | Pure deterministic core; test failure blocks release |
-| Action planner | Propose owners, tags, structured properties, assertions, and decision document | Preview only until approval |
+| Action planner | Propose tags, structured properties, and a decision document | Preview only until approval |
 | Approval/writeback | Record human decision and apply scoped mutations | Idempotency key prevents duplicate writes |
 | Invalidator | Recompile after remediation and immediately before writeback | Expire stale decisions; reject changed context with no write |
 
 ## DataHub integration contract
 
-The live adapter will use the official MCP server for agent-visible context and governed
+The live adapter uses the official MCP server for agent-visible context and governed
 catalog mutations:
 
 - `search` and `get_entities` for discovery, schema, governance, and ownership;
@@ -66,4 +66,5 @@ catalog mutations:
 The demo is a single FastAPI service with a build-free static UI. This minimizes judge
 setup and hosting failure modes. A live DataHub Core instance is seeded separately and
 accessed through a service-account-scoped MCP server. `POLICYLINEAGE_CATALOG_MODE=demo`
-keeps a no-secret fallback; `datahub` mode will exercise the real integration.
+keeps a no-secret fallback; `datahub` mode exercises the real integration. CI builds the
+production Docker image, starts it, and verifies its health endpoint on every push.

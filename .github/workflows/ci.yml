@@ -21,3 +21,25 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest --cov=policylineage --cov-report=term-missing
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production container
+        run: docker build --tag policylineage:ci .
+      - name: Start production container
+        run: docker run --detach --name policylineage-ci --publish 8000:8000 policylineage:ci
+      - name: Verify health endpoint
+        run: |
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:8000/health | grep --quiet '"status":"ok"'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs policylineage-ci
+          exit 1
+      - name: Stop production container
+        if: always()
+        run: docker rm --force policylineage-ci || true
