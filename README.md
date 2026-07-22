@@ -111,6 +111,8 @@ oss/                 # validated auditable-data-change skill contribution
 
 The upstream-ready Agent Skill lives at
 [`oss/datahub-skills/skills/auditable-data-change`](oss/datahub-skills/skills/auditable-data-change).
+It is also open for review as
+[datahub-project/datahub-skills#45](https://github.com/datahub-project/datahub-skills/pull/45).
 
 ## Safety boundary
 

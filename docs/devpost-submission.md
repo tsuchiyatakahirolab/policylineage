@@ -133,4 +133,4 @@ HTML, CSS, JavaScript, pytest, Ruff, GitHub Actions, and uv.
 - Public repository: <https://github.com/tsuchiyatakahirolab/policylineage>
 - Live demo: `TBD`
 - Public video (< 3 minutes): `TBD`
-- Upstream DataHub Skill PR: `TBD`
+- Upstream DataHub Skill PR: <https://github.com/datahub-project/datahub-skills/pull/45>
