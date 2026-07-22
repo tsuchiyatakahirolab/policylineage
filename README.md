@@ -103,7 +103,7 @@ implemented. Follow the [live DataHub setup](docs/datahub-setup.md).
 The manual **Live DataHub integration** GitHub workflow starts DataHub Core in Docker,
 seeds the scenario, launches the official MCP server, performs approved writeback, and
 uploads its evidence report so the full integration can be independently replayed.
-The latest clean-room run is [public and green](https://github.com/tsuchiyatakahirolab/policylineage/actions/runs/29895958832):
+The latest clean-room run is [public and green](https://github.com/tsuchiyatakahirolab/policylineage/actions/runs/29896355245):
 it resolved 8 assets and 7 lineage edges, produced a 6-asset `BLOCK`, executed all three
 approved mutation tools, and verified the resulting tag and typed properties. A compact
 [recorded evidence summary](examples/live-datahub-evidence.json) is committed for judges.
