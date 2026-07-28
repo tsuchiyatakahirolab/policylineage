@@ -29,6 +29,7 @@ jobs:
           cp src/policylineage/static/index.html _site/index.html
           cp src/policylineage/static/app.js _site/static/app.js
           cp src/policylineage/static/styles.css _site/static/styles.css
+          cp src/policylineage/static/og.png _site/static/og.png
           cp -r src/policylineage/static/fixtures _site/static/fixtures
           cp -r docs/assets _site/assets
       - uses: actions/upload-pages-artifact@v3

@@ -9,6 +9,178 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
 })[character]);
 
+function initPublicMotion() {
+  const root = document.documentElement;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const revealNodes = document.querySelectorAll("[data-reveal]");
+  if (reducedMotion) {
+    revealNodes.forEach((node) => node.setAttribute("data-visible", "true"));
+  } else {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.setAttribute("data-visible", "true");
+      });
+    }, { threshold: 0.12 });
+    revealNodes.forEach((node) => revealObserver.observe(node));
+  }
+
+  const scene = document.querySelector("[data-motion-scene]");
+  let scrollFrame = 0;
+  const updateScroll = () => {
+    scrollFrame = 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    root.style.setProperty("--page-progress", (window.scrollY / maxScroll).toFixed(4));
+    if (scene) {
+      const bounds = scene.getBoundingClientRect();
+      const progress = Math.max(0, Math.min(1, (window.innerHeight - bounds.top) / (
+        window.innerHeight + bounds.height
+      )));
+      scene.style.setProperty("--scene-progress", progress.toFixed(4));
+    }
+  };
+  const requestScrollUpdate = () => {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
+  };
+  updateScroll();
+  window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("resize", requestScrollUpdate, { passive: true });
+
+  let motionPointerX = 0;
+  let motionPointerY = 0;
+  if (!reducedMotion) {
+    let pointerFrame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    const renderPointer = () => {
+      pointerFrame = 0;
+      root.style.setProperty("--pointer-x", pointerX.toFixed(3));
+      root.style.setProperty("--pointer-y", pointerY.toFixed(3));
+    };
+    window.addEventListener("pointermove", (event) => {
+      pointerX = (event.clientX / window.innerWidth - 0.5) * 2;
+      pointerY = (event.clientY / window.innerHeight - 0.5) * 2;
+      motionPointerX = pointerX;
+      motionPointerY = pointerY;
+      if (!pointerFrame) pointerFrame = requestAnimationFrame(renderPointer);
+    }, { passive: true });
+  }
+
+  const canvas = document.querySelector("#motion-field");
+  const context = canvas?.getContext("2d");
+  if (canvas && context) {
+    const nodes = [
+      [.46, .15], [.58, .23], [.72, .12], [.87, .22], [.52, .38], [.66, .44],
+      [.82, .37], [.94, .48], [.48, .62], [.62, .7], [.76, .61], [.89, .76],
+      [.56, .88], [.73, .84], [.94, .9],
+    ];
+    const edges = [
+      [0, 1], [0, 4], [1, 2], [1, 5], [2, 3], [3, 6], [4, 5], [4, 8],
+      [5, 6], [5, 9], [6, 7], [6, 10], [7, 11], [8, 9], [8, 12], [9, 10],
+      [9, 13], [10, 11], [10, 13], [11, 14], [12, 13], [13, 14],
+    ];
+    let width = 0;
+    let height = 0;
+    let drawFrame = 0;
+    let visible = true;
+    const resizeCanvas = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      width = bounds.width;
+      height = bounds.height;
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+    };
+    const draw = (time = 0) => {
+      drawFrame = 0;
+      context.clearRect(0, 0, width, height);
+      const offsetX = motionPointerX;
+      const offsetY = motionPointerY;
+      edges.forEach(([fromIndex, toIndex], edgeIndex) => {
+        const from = nodes[fromIndex];
+        const to = nodes[toIndex];
+        const x1 = from[0] * width + offsetX * (fromIndex % 3) * 2;
+        const y1 = from[1] * height + offsetY * (fromIndex % 4) * 2;
+        const x2 = to[0] * width + offsetX * (toIndex % 3) * 2;
+        const y2 = to[1] * height + offsetY * (toIndex % 4) * 2;
+        context.beginPath();
+        context.moveTo(x1, y1);
+        context.bezierCurveTo((x1 + x2) / 2, y1, (x1 + x2) / 2, y2, x2, y2);
+        context.strokeStyle = edgeIndex % 5 === 0
+          ? "rgba(255,118,106,.26)"
+          : "rgba(167,231,196,.18)";
+        context.lineWidth = 1;
+        context.stroke();
+        const phase = reducedMotion ? .55 : ((time / 4200) + edgeIndex / edges.length) % 1;
+        const pulseX = x1 + (x2 - x1) * phase;
+        const pulseY = y1 + (y2 - y1) * phase;
+        context.beginPath();
+        context.arc(pulseX, pulseY, 2.2, 0, Math.PI * 2);
+        context.fillStyle = edgeIndex % 5 === 0 ? "#ff766a" : "#a7e7c4";
+        context.fill();
+      });
+      nodes.forEach(([x, y], index) => {
+        context.beginPath();
+        context.arc(x * width, y * height, index % 4 === 0 ? 5 : 3, 0, Math.PI * 2);
+        context.fillStyle = index % 5 === 0 ? "#ff766a" : "#a7e7c4";
+        context.fill();
+        context.beginPath();
+        context.arc(x * width, y * height, index % 4 === 0 ? 12 : 8, 0, Math.PI * 2);
+        context.strokeStyle = "rgba(167,231,196,.18)";
+        context.stroke();
+      });
+      if (!reducedMotion && visible && !document.hidden) {
+        drawFrame = requestAnimationFrame(draw);
+      }
+    };
+    const canvasObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !drawFrame && !reducedMotion) drawFrame = requestAnimationFrame(draw);
+      if (!visible && drawFrame) {
+        cancelAnimationFrame(drawFrame);
+        drawFrame = 0;
+      }
+    }, { rootMargin: "120px" });
+    const resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+      if (reducedMotion) draw();
+    });
+    resizeCanvas();
+    draw();
+    canvasObserver.observe(canvas);
+    resizeObserver.observe(canvas);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && visible && !drawFrame && !reducedMotion) {
+        drawFrame = requestAnimationFrame(draw);
+      }
+    });
+  }
+
+  const video = document.querySelector("#proof-video");
+  const videoToggle = document.querySelector("#video-toggle");
+  if (video && videoToggle) {
+    const updateVideoLabel = () => {
+      const playing = !video.paused;
+      videoToggle.textContent = playing ? "Pause film" : "Play film";
+      videoToggle.setAttribute("aria-label", playing ? "Pause proof film" : "Play proof film");
+    };
+    videoToggle.addEventListener("click", async () => {
+      if (video.paused) await video.play();
+      else video.pause();
+      updateVideoLabel();
+    });
+    video.addEventListener("play", updateVideoLabel);
+    video.addEventListener("pause", updateVideoLabel);
+    if (!reducedMotion) {
+      const videoObserver = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      }, { threshold: .45 });
+      videoObserver.observe(video);
+    }
+  }
+}
+
 function captureStaticRecord(decision, overrides = {}) {
   const record = {
     id: decision.id,
@@ -439,6 +611,8 @@ $("#revalidate-button").addEventListener("click", async (event) => {
     button.disabled = false;
   }
 });
+
+initPublicMotion();
 
 loadDemo().catch((error) => {
   $("#disclaimer").textContent = error.message;
