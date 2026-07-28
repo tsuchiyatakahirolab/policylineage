@@ -51,6 +51,10 @@
             </div>
             <textarea id="policy-text" spellcheck="false" aria-label="Policy source text"></textarea>
             <p class="disclaimer" id="disclaimer"></p>
+            <div id="live-auth" class="live-approval hidden">
+              <label for="api-token">API bearer token</label>
+              <input id="api-token" type="password" autocomplete="off" placeholder="plk_… or live API token" />
+            </div>
             <button id="analyze-button" class="primary-button">
               <span>Compile against DataHub</span><span aria-hidden="true">→</span>
             </button>
@@ -124,10 +128,6 @@
               </div>
               <p>Nothing mutates the catalog until a responsible human approves this exact evidence bundle.</p>
               <div id="writeback-list" class="writeback-list"></div>
-              <div id="live-auth" class="live-approval hidden">
-                <label for="api-token">Local live-API bearer token</label>
-                <input id="api-token" type="password" autocomplete="off" />
-              </div>
               <div id="live-approval" class="live-approval hidden">
                 <label for="approval-secret">Local writeback approval secret</label>
                 <input id="approval-secret" type="password" autocomplete="off" />
@@ -145,11 +145,43 @@
               <span class="source-badge">DURABLE</span>
             </div>
             <p>Decision bundles, approval state, and supersession links remain independently inspectable. DataHub stays the shared organization record.</p>
+            <div class="registry-controls">
+              <input id="registry-search" type="search" placeholder="Search policy, decision, or digest" aria-label="Search decisions" />
+              <button id="registry-refresh" class="download-button">Refresh registry</button>
+            </div>
             <div class="registry-table" role="table" aria-label="Decision registry">
               <div class="registry-row registry-header" role="row">
                 <span>Verdict</span><span>Policy</span><span>Assets</span><span>Writeback</span><span>Decision</span>
               </div>
               <div id="registry-records"></div>
+            </div>
+            <div id="control-plane-panel" class="control-plane-panel hidden">
+              <div>
+                <p class="kicker">WORKSPACE CONTROL PLANE</p>
+                <strong id="workspace-name">Authenticated workspace</strong>
+                <p id="workspace-principal" class="control-plane-meta"></p>
+              </div>
+              <button id="revalidate-button" class="remediation-button">Queue and run context revalidation</button>
+              <p id="revalidation-job-message" class="revalidation-message" role="status"></p>
+              <div>
+                <p class="kicker">RECENT AUDIT EVENTS</p>
+                <div id="audit-events" class="audit-events"></div>
+              </div>
+              <div id="api-key-admin" class="api-key-admin hidden">
+                <p class="kicker">API KEY ADMINISTRATION</p>
+                <div class="api-key-create">
+                  <input id="api-key-label" type="text" maxlength="120" placeholder="Key label" aria-label="API key label" />
+                  <select id="api-key-role" aria-label="API key role">
+                    <option value="viewer">Viewer</option>
+                    <option value="analyst" selected>Analyst</option>
+                    <option value="approver">Approver</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                  <button id="api-key-create-button" class="download-button">Create key</button>
+                </div>
+                <p id="api-key-secret" class="api-key-secret" role="status"></p>
+                <div id="api-key-list" class="api-key-list"></div>
+              </div>
             </div>
           </section>
         </section>

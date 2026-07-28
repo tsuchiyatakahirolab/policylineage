@@ -43,3 +43,31 @@ jobs:
       - name: Stop production container
         if: always()
         run: docker rm --force policylineage-ci || true
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: policylineage
+          POSTGRES_USER: policylineage
+          POSTGRES_PASSWORD: policylineage-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U policylineage -d policylineage"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - name: Verify PostgreSQL workspace, audit, and queue persistence
+        env:
+          POLICYLINEAGE_TEST_POSTGRES_URL: postgresql://policylineage:policylineage-ci@127.0.0.1:5432/policylineage
+        run: uv run pytest tests/test_postgres_store.py
