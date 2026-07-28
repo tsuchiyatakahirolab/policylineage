@@ -42,7 +42,9 @@ PolicyLineage is an evidence-first regulatory compiler for DataHub. It:
 7. re-reads DataHub before writeback and refuses stale approval if any policy or catalog
    fact changed;
 8. writes the approved decision back so the next human or agent inherits verified
-   context.
+   context; and
+9. preserves the decision, analysis context, attributable approval/writeback state,
+   and supersession link in a searchable Decision Registry.
 
 The demo's synthetic Operation Kintsugi scenario first finds controlled quantum-control
 data reaching an external collaboration job through three lineage hops. It blocks the
@@ -63,6 +65,8 @@ decision to `ALLOW` and supersedes the old evidence bundle.
   predicates, traverses cycles safely, and fails closed when the graph is incomplete.
 - A SQLite audit ledger reserves each digest once, records approvals and write results,
   links superseded decisions, and prevents blind mutation replay.
+- Read-only registry endpoints expose newest-first decision summaries and complete audit
+  records without creating a second source of truth; DataHub remains the organization record.
 - Live DataHub routes require bearer authentication; the approver identity comes from
   trusted server configuration rather than the request body.
 - The build-free HTML/CSS/JavaScript UI keeps the public fallback reliable and exposes
@@ -101,10 +105,11 @@ same as “no dependencies exist,” so an incomplete graph can never silently p
   six governed entities, all three approved mutation tools successful, and post-write
   tag plus structured-property verification.
 - Approval-bound, idempotent writeback with stale-context rejection.
+- Visible Decision Registry covering immutable bundles, approval state, and supersession.
 - 14-case expert-designed synthetic regression benchmark with 1.00 verdict accuracy,
   affected-asset precision/recall, exception accuracy, replay stability, approval-gate
   rate, incomplete-graph safe routing, and identity-attribute invariance.
-- 45 executable tests pass with 83% Python coverage at this audited checkpoint.
+- 50 executable tests pass with 84% Python coverage at this audited checkpoint.
 - A validated reusable `auditable-data-change` Agent Skill submitted as upstream
   [DataHub Skills PR #45](https://github.com/datahub-project/datahub-skills/pull/45).
 
@@ -122,11 +127,10 @@ human review faster because reviewers can see what would falsify the result.
 
 ## What's next
 
-- Add policy packs for AI training-data permissions, cross-border transfer, licensing,
-  and research funding conditions.
-- Add event-driven invalidation from DataHub metadata changes.
-- Evaluate policy extraction with expert-labeled primary sources while retaining the
-  deterministic enforcement boundary.
+- Recruit design partners in regulated data/AI teams and research organizations.
+- Add event-driven invalidation, a PostgreSQL workspace ledger, OIDC/SSO, and approval roles.
+- Add expert-reviewed packs for AI training-data permissions, cross-border transfer,
+  licensing, and research funding while retaining the deterministic enforcement boundary.
 
 ## Built with
 

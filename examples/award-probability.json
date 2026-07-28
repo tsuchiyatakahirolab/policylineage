@@ -1,0 +1,99 @@
+{
+  "assumptions": {
+    "award_order": "grand prize, four category prizes, then two honourable mentions",
+    "category_distribution": {
+      "agents_that_do_real_work": 0.32,
+      "metadata_aware_code_generation": 0.23,
+      "production_ml_agents": 0.2,
+      "wildcard": 0.25
+    },
+    "competitor_score_mixture": [
+      {
+        "mean": 5.8,
+        "standard_deviation": 1.05,
+        "weight": 0.8
+      },
+      {
+        "mean": 7.45,
+        "standard_deviation": 0.65,
+        "weight": 0.15
+      },
+      {
+        "mean": 8.55,
+        "standard_deviation": 0.5,
+        "weight": 0.05
+      }
+    ],
+    "eligibility_rate": 0.88,
+    "our_score_standard_deviation": 0.42
+  },
+  "generated_with": {
+    "iterations_per_scenario": 20000,
+    "seed": 20260728
+  },
+  "limitations": [
+    "The submission gallery is not public, so competitor count, quality, and category mix are unobserved.",
+    "Judge scores are subjective and correlated; the normal score model is a simplifying assumption.",
+    "Registrant counts are snapshots and are not completed eligible submissions.",
+    "Use the result to compare evidence-building choices, not as a promised probability."
+  ],
+  "model": "conditional Monte Carlo decision model; not a calibrated forecast",
+  "public_inputs": {
+    "judging_source": "https://datahub.devpost.com/rules",
+    "registered_participants_snapshot": 2051,
+    "registration_to_submission_rate": {
+      "distribution": "triangular",
+      "high": 0.2,
+      "low": 0.05,
+      "mode": 0.12,
+      "note": "Devpost reports a 5%-33% cross-hackathon range; this model uses a narrower 5%-20% range for this technical event.",
+      "source": "https://info.devpost.com/product/public-hackathons"
+    }
+  },
+  "results": [
+    {
+      "eligible_submissions": {
+        "median": 221,
+        "p10": 148,
+        "p90": 298
+      },
+      "probabilities": {
+        "any_prize": 0.2619,
+        "category_prize": 0.1313,
+        "grand_prize": 0.0211,
+        "honourable_mention": 0.1095
+      },
+      "rank": {
+        "median": 12,
+        "p90": 28
+      },
+      "scenario": {
+        "mean_score": 8.35,
+        "name": "current_evidence",
+        "rationale": "Strong DataHub depth, technical execution, originality, and submission quality; discounted for synthetic-only usefulness evidence and an unmerged OSS contribution."
+      }
+    },
+    {
+      "eligible_submissions": {
+        "median": 221,
+        "p10": 149,
+        "p90": 298
+      },
+      "probabilities": {
+        "any_prize": 0.655,
+        "category_prize": 0.3153,
+        "grand_prize": 0.151,
+        "honourable_mention": 0.1888
+      },
+      "rank": {
+        "median": 5,
+        "p90": 14
+      },
+      "scenario": {
+        "mean_score": 8.85,
+        "name": "optimized_evidence",
+        "rationale": "Adds a visible decision registry, current upstream OSS contribution, and external design-partner evidence while preserving the audited submission narrative."
+      }
+    }
+  ]
+}

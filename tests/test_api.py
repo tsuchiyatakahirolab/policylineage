@@ -171,3 +171,64 @@ def test_approval_rejects_a_different_valid_digest() -> None:
 
     assert response.status_code == 400
     assert response.json()["detail"] == "Approval digest mismatch"
+
+
+def test_decision_registry_exposes_auditable_lifecycle() -> None:
+    first = client.get("/api/demo").json()
+    prior = first["decision"]
+    approval = client.post(
+        f"/api/decisions/{prior['id']}/approve",
+        json={"approved_by": "responsible.officer", "digest": prior["digest"]},
+    )
+    assert approval.status_code == 200
+    remediated = client.post(
+        f"/api/decisions/{prior['id']}/remediate",
+        json={
+            "digest": prior["digest"],
+            "policy_text": first["scenario"]["policy_text"],
+            "remediation": "replace_with_public_benchmark",
+        },
+    ).json()["decision"]
+
+    registry = client.get("/api/decisions")
+    assert registry.status_code == 200
+    records = {record["id"]: record for record in registry.json()["decisions"]}
+    assert registry.json()["count"] == 2
+    assert records[prior["id"]]["writeback_state"] == "APPROVED_PREVIEW"
+    assert records[prior["id"]]["superseded_by"] == remediated["id"]
+    assert records[prior["id"]]["exposure_score"] != records[prior["id"]]["evidence_confidence"]
+
+    audit = client.get(f"/api/decisions/{prior['id']}")
+    assert audit.status_code == 200
+    assert audit.json()["decision"]["digest"] == prior["digest"]
+    assert audit.json()["analysis_context"]["query"] == "/q tag:ControlledTechnicalData"
+    assert audit.json()["writeback"]["approved_by"] == "responsible.officer"
+    assert audit.json()["supersession"]["next_decision_id"] == remediated["id"]
+
+
+def test_decision_registry_filters_status_and_rejects_unknown_id() -> None:
+    first = client.get("/api/demo").json()
+    prior = first["decision"]
+    client.post(
+        f"/api/decisions/{prior['id']}/remediate",
+        json={
+            "digest": prior["digest"],
+            "policy_text": first["scenario"]["policy_text"],
+            "remediation": "replace_with_public_benchmark",
+        },
+    )
+
+    allowed = client.get("/api/decisions", params={"status": "ALLOW"})
+    assert allowed.status_code == 200
+    assert allowed.json()["count"] == 1
+    assert allowed.json()["decisions"][0]["status"] == "ALLOW"
+    assert client.get("/api/decisions/missing").status_code == 404
+
+
+def test_decision_registry_requires_authentication_in_live_mode(monkeypatch) -> None:
+    monkeypatch.setenv("POLICYLINEAGE_CATALOG_MODE", "datahub")
+    monkeypatch.setenv("POLICYLINEAGE_API_TOKEN", "test-api-token")
+
+    response = client.get("/api/decisions")
+
+    assert response.status_code == 401

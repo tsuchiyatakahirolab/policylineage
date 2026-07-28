@@ -2,8 +2,49 @@ const $ = (selector) => document.querySelector(selector);
 let payload;
 let runtimeConfig = { writeback_enabled: false };
 let staticMode = false;
+let sessionRecords = [];
 
 const shortUrn = (urn) => urn.split(",").at(-1).replace(")", "");
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
+})[character]);
+
+function captureStaticRecord(decision, overrides = {}) {
+  const record = {
+    id: decision.id,
+    status: decision.status,
+    policy_title: decision.policy_title,
+    affected_asset_count: decision.affected_assets.length,
+    writeback_state: "NOT_STARTED",
+    superseded_by: null,
+    ...overrides,
+  };
+  const existing = sessionRecords.findIndex((item) => item.id === decision.id);
+  if (existing >= 0) sessionRecords[existing] = { ...sessionRecords[existing], ...record };
+  else sessionRecords.unshift(record);
+}
+
+function renderRegistry(records) {
+  $("#registry-records").innerHTML = records.map((record) => `
+    <div class="registry-row" role="row">
+      <strong class="registry-status ${escapeHtml(record.status.toLowerCase())}">${escapeHtml(record.status)}</strong>
+      <span>${escapeHtml(record.policy_title)}</span>
+      <span>${escapeHtml(record.affected_asset_count)}</span>
+      <span>${escapeHtml(record.writeback_state)}</span>
+      <code title="${escapeHtml(record.id)}">${escapeHtml(record.id)}</code>
+    </div>
+  `).join("");
+}
+
+async function refreshRegistry() {
+  if (staticMode) {
+    renderRegistry(sessionRecords);
+    return;
+  }
+  const response = await fetch("/api/decisions?limit=8", { headers: apiHeaders() });
+  if (!response.ok) return;
+  renderRegistry((await response.json()).decisions);
+}
 
 async function loadDemo() {
   const [response, statusResponse] = await Promise.allSettled([
@@ -135,8 +176,10 @@ $("#analyze-button").addEventListener("click", async () => {
       if (!response.ok) throw new Error(`Analysis failed (${response.status})`);
       payload = await response.json();
     }
+    if (staticMode) captureStaticRecord(payload.decision);
     updateRuntimeStatus();
     renderDecision();
+    await refreshRegistry();
     $("#decision-state").classList.remove("hidden");
     $("#details").classList.remove("hidden");
     $("#details").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -155,6 +198,8 @@ $("#approval-button").addEventListener("click", async (event) => {
   try {
     const decision = payload.decision;
     if (staticMode) {
+      captureStaticRecord(payload.decision, { writeback_state: "APPROVED_PREVIEW" });
+      renderRegistry(sessionRecords);
       button.textContent = "Approval recorded — static rehearsal only";
       button.classList.add("approved");
       $("#approval-message").textContent = "Run the FastAPI app for the durable SQLite and DataHub writeback path.";
@@ -178,6 +223,7 @@ $("#approval-button").addEventListener("click", async (event) => {
       : "Approval recorded — live writeback paused";
     button.classList.add("approved");
     $("#approval-message").textContent = result.message ?? "Governed action completed.";
+    await refreshRegistry();
   } catch (error) {
     button.disabled = false;
     button.textContent = "Retry responsible-officer approval";
@@ -205,7 +251,13 @@ $("#remediation-button").addEventListener("click", async (event) => {
     const result = await response.json();
     if (!response.ok) throw new Error(result.detail ?? "Revalidation failed");
     payload = result;
+    if (staticMode) {
+      const previous = sessionRecords.find((item) => item.id === prior.id);
+      if (previous) previous.superseded_by = result.decision.id;
+      captureStaticRecord(result.decision);
+    }
     renderDecision();
+    await refreshRegistry();
     $("#revalidation-message").textContent = `${result.revalidation.status_transition} · prior evidence bundle superseded`;
     $("#approval-button").disabled = false;
     $("#approval-button").classList.remove("approved");
