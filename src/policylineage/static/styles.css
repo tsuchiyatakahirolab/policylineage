@@ -134,6 +134,18 @@ code { font: 11px "DM Mono"; }
 .digest { margin-top: 20px; padding: 13px; background: #eeeee6; overflow: hidden; }
 .digest code { display: block; overflow: hidden; text-overflow: ellipsis; }
 .download-button { width: 100%; margin-top: 10px; padding: 11px; border: 1px solid var(--line); color: var(--ink); background: transparent; cursor: pointer; font: 9px "DM Mono"; text-transform: uppercase; }
+.registry-panel { margin-top: 18px; padding: 28px; }
+.registry-panel > p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.registry-table { margin-top: 22px; border: 1px solid var(--line); }
+.registry-row { display: grid; grid-template-columns: .65fr 1.6fr .5fr 1fr 1.3fr; gap: 14px; align-items: center; min-width: 760px; padding: 13px 15px; border-top: 1px solid var(--line); font-size: 11px; }
+.registry-row:first-child { border-top: 0; }
+.registry-header { color: var(--muted); background: #eeeee6; font: 9px "DM Mono"; text-transform: uppercase; }
+#registry-records { overflow-x: auto; }
+.registry-status { width: fit-content; padding: 4px 6px; border: 1px solid currentColor; font: 9px "DM Mono"; }
+.registry-status.allow { color: var(--green); }
+.registry-status.review { color: var(--amber); }
+.registry-status.block { color: var(--red); }
+.registry-row code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hidden { display: none !important; }
 footer { display: flex; justify-content: space-between; margin-top: 80px; padding: 24px 0 35px; border-top: 1px solid var(--ink); color: var(--muted); font: 10px "DM Mono"; text-transform: uppercase; }
 

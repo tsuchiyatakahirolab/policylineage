@@ -43,6 +43,7 @@ policylineage-seed = "policylineage.integrations.datahub_seed:main"
 policylineage-evaluate = "policylineage.evaluation:main"
 policylineage-static-export = "policylineage.static_export:main"
 policylineage-live-rehearsal = "policylineage.live_rehearsal:main"
+policylineage-award-model = "policylineage.award_probability:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/policylineage"]

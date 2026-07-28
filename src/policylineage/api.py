@@ -4,13 +4,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from policylineage.demo import DEMO_POLICY_TEXT, demo_catalog, remediated_demo_catalog
-from policylineage.domain import CatalogSnapshot, DecisionBundle
+from policylineage.domain import CatalogSnapshot, DecisionBundle, DecisionStatus
 from policylineage.engine import PolicyCompiler
 from policylineage.integrations.datahub_mcp import (
     DataHubCapabilityError,
@@ -182,6 +182,31 @@ async def analyze(
         policy_text=request.policy_text,
         extraction=extraction,
     )
+
+
+@app.get("/api/decisions")
+def list_decisions(
+    _access: Annotated[None, Depends(require_datahub_access)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    status: DecisionStatus | None = None,
+) -> dict:
+    """List durable decision records; this endpoint never mutates DataHub."""
+
+    records = get_store().list_decisions(limit=limit, status=status)
+    return {"decisions": records, "count": len(records)}
+
+
+@app.get("/api/decisions/{decision_id}")
+def decision_audit_record(
+    decision_id: str,
+    _access: Annotated[None, Depends(require_datahub_access)],
+) -> dict:
+    """Return one decision with its analysis, writeback, and supersession trail."""
+
+    try:
+        return get_store().audit_record(decision_id)
+    except DecisionNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Decision not found") from exc
 
 
 @app.post("/api/decisions/{decision_id}/remediate")

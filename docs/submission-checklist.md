@@ -34,6 +34,10 @@ Authoritative challenge page: <https://datahub.devpost.com/>
   is stated without claiming legal accuracy.
 - [x] Reusable `auditable-data-change` Skill is ready for upstream review:
   <https://github.com/datahub-project/datahub-skills/pull/45>
+- [x] Decision Registry endpoints and UI are covered by executable lifecycle,
+  status-filter, missing-record, and live-authentication tests.
+- [x] Conditional award scenario model is reproducible and explicitly labeled as
+  non-calibrated: [`award-probability.json`](../examples/award-probability.json).
 
 ## Devpost account actions
 

@@ -138,6 +138,20 @@
               <button id="download-button" class="download-button">Download evidence bundle JSON</button>
             </section>
           </div>
+
+          <section class="registry-panel panel">
+            <div class="panel-heading">
+              <div><p class="kicker">05 / DECISION REGISTRY</p><h2>Every verdict keeps its audit trail</h2></div>
+              <span class="source-badge">DURABLE</span>
+            </div>
+            <p>Decision bundles, approval state, and supersession links remain independently inspectable. DataHub stays the shared organization record.</p>
+            <div class="registry-table" role="table" aria-label="Decision registry">
+              <div class="registry-row registry-header" role="row">
+                <span>Verdict</span><span>Policy</span><span>Assets</span><span>Writeback</span><span>Decision</span>
+              </div>
+              <div id="registry-records"></div>
+            </div>
+          </section>
         </section>
       </main>
 

@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from policylineage.domain import DecisionBundle
+from policylineage.domain import DecisionBundle, DecisionStatus
 
 
 class DecisionNotFoundError(KeyError):
@@ -103,6 +103,60 @@ class DecisionStore:
         if row is None:
             raise DecisionNotFoundError(decision_id)
         return DecisionBundle.model_validate_json(row["bundle_json"])
+
+    def list_decisions(
+        self,
+        *,
+        limit: int = 50,
+        status: DecisionStatus | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return newest-first audit summaries without mutating the catalog."""
+
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT bundle_json, created_at FROM decisions ORDER BY created_at DESC"
+            ).fetchall()
+
+        summaries: list[dict[str, Any]] = []
+        for row in rows:
+            decision = DecisionBundle.model_validate_json(row["bundle_json"])
+            if status is not None and decision.status != status:
+                continue
+            writeback = self.writeback(decision.digest)
+            supersession = self.supersession(decision.digest)
+            summaries.append(
+                {
+                    "id": decision.id,
+                    "digest": decision.digest,
+                    "status": decision.status,
+                    "generated_at": decision.generated_at,
+                    "policy_title": decision.policy_title,
+                    "affected_asset_count": len(decision.affected_assets),
+                    "exposure_score": decision.exposure_score,
+                    "evidence_confidence": decision.evidence_confidence,
+                    "graph_complete": decision.graph_complete,
+                    "writeback_state": writeback["state"] if writeback else "NOT_STARTED",
+                    "superseded_by": supersession["next_decision_id"] if supersession else None,
+                }
+            )
+            if len(summaries) >= limit:
+                break
+        return summaries
+
+    def audit_record(self, decision_id: str) -> dict[str, Any]:
+        """Assemble the immutable bundle and its attributable lifecycle records."""
+
+        decision = self.get(decision_id)
+        try:
+            context: dict[str, str] | None = self.context(decision_id)
+        except DecisionNotFoundError:
+            context = None
+        return {
+            "decision": decision.model_dump(mode="json"),
+            "analysis_context": context,
+            "writeback": self.writeback(decision.digest),
+            "supersession": self.supersession(decision.digest),
+        }
 
     def put_context(self, decision_id: str, *, query: str, policy_text: str) -> None:
         with self._connect() as connection:

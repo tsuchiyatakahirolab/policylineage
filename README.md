@@ -81,6 +81,11 @@ The decision exposes the exact multi-hop impact graph, counter-evidence, approva
 writeback plan, and superseded digest rather than collapsing them into a chatbot answer.
 See the [full screenshot sequence](docs/assets/).
 
+The FastAPI app also exposes a durable **Decision Registry** at `GET /api/decisions` and a
+complete audit record at `GET /api/decisions/{decision_id}`. Each record keeps the immutable
+bundle, original analysis context, attributable approval/writeback state, and supersession
+link together. These read-only endpoints use the same bearer guard as live DataHub access.
+
 **[Watch the 2:44 audited demo on YouTube](https://youtu.be/TLotmi5aCIM)**
 or follow the exact [recording script](docs/video-production.md).
 
@@ -120,6 +125,15 @@ approved mutation tools, and verified the resulting tag and typed properties. A 
 
 Sample outputs are available in [`examples/`](examples/), including the stable Operation
 Kintsugi decision summary and the exact MCP call plan.
+
+The conditional hackathon probability model is reproducible and explicitly non-predictive:
+
+```bash
+uv run policylineage-award-model --output examples/award-probability.json
+```
+
+Its assumptions, decision use, SaaS wedge, pricing hypotheses, KPI contract, and 90-day path
+are documented in the [award and SaaS strategy](docs/award-and-saas-strategy.md).
 
 The requirement-by-requirement [submission checklist](docs/submission-checklist.md)
 links every completed claim to public evidence and keeps account-only actions explicit.
