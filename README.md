@@ -75,6 +75,11 @@ The [public static rehearsal](https://tsuchiyatakahirolab.github.io/policylineag
 runs the same compiler-generated BLOCK and ALLOW evidence bundles without credentials.
 Use the FastAPI app for durable approval and live DataHub writeback.
 
+Judges can use the one-page [Judge Guide](docs/judge-guide.md) to verify every official
+criterion against a test, captured output, public workflow, or source file. The matching
+[machine-readable evidence index](examples/judge-evidence-index.json) keeps the proof map
+independently inspectable.
+
 [![PolicyLineage turns a policy notice into a BLOCK decision over DataHub lineage](docs/assets/02-block-decision.png)](https://tsuchiyatakahirolab.github.io/policylineage/)
 
 The decision exposes the exact multi-hop impact graph, counter-evidence, approval-bound
@@ -133,8 +138,10 @@ mutate a catalog.
 The manual **Live DataHub integration** GitHub workflow starts DataHub Core in Docker,
 seeds the scenario, launches the official MCP server, performs approved writeback, and
 uploads its evidence report so the full integration can be independently replayed.
-The latest clean-room run is [public and green](https://github.com/tsuchiyatakahirolab/policylineage/actions/runs/29904775513):
-it resolved 8 assets and 7 lineage edges, produced a 6-asset `BLOCK`, executed all three
+The latest clean-room run is visible on the public
+[Live DataHub workflow](https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/live-datahub.yml);
+the checked-in evidence snapshot records the exact source run. It resolved
+8 assets and 7 lineage edges, produced a 6-asset `BLOCK`, executed all three
 approved mutation tools, and verified the resulting tag and typed properties. A compact
 [recorded evidence summary](examples/live-datahub-evidence.json) is committed for judges.
 

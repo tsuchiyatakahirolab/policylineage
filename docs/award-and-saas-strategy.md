@@ -13,28 +13,31 @@ not “AI reads regulations,” but **a regulatory compiler that binds explicit 
 to an organization's live DataHub graph and produces approval-gated, replayable decisions**.
 That position uses DataHub as essential infrastructure rather than as a decorative data source.
 
-The reproducible scenario model estimates a **26.2% conditional probability of any award in
-the current evidence state**: 2.1% Grand Prize, 13.1% category prize, and 11.0% Honourable
-Mention. These are model outputs, not calibrated forecasts. The model estimates a **65.5%
-conditional probability of any award in the optimized evidence state**: 15.1% Grand Prize,
-31.5% category prize, and 18.9% Honourable Mention. Because the gallery, completed-submission
-count, competitor quality, and judge preferences are unobserved, the decision-safe reporting
-ranges are wider: **15–45% now** and **50–70% after the evidence plan is completed**.
+The reproducible scenario model estimates a **49.1% conditional probability of any award in
+the current evidence state**: 7.9% Grand Prize, 24.0% category prize, and 17.2% Honourable
+Mention. These are model outputs, not calibrated forecasts. The model estimates a **69.1%
+conditional probability of any award in the optimized non-endorsement evidence state**:
+17.5% Grand Prize, 32.4% category prize, and 19.1% Honourable Mention. Because the completed
+submission count, competitor quality, category mix, and judge preferences are unobserved,
+the decision-safe reporting ranges are wider: **35–60% now** and **55–75% after the remaining
+submission-proof plan is completed**.
 
 The highest-leverage move is not another broad AI feature. It is proof of operational value:
 
-1. ship the visible Decision Registry and keep its behavior tested;
-2. obtain two to three structured design-partner reviews using the synthetic scenario;
-3. get the upstream `auditable-data-change` skill reviewed or document its current validated
-   contribution state accurately;
-4. make the Devpost narrative follow one uninterrupted evidence-to-action story; and
-5. convert the same audit ledger into a narrow paid control plane after the hackathon.
+1. keep the current Decision Registry and Control Plane behavior tested and judge-visible;
+2. synchronize every Devpost statement with the current repository and captured outputs;
+3. refresh the clean-room DataHub MCP rehearsal from the final submission commit;
+4. get the upstream `auditable-data-change` skill reviewed or document its current validated
+   contribution state accurately; and
+5. make failure handling and the criterion-by-criterion proof path visible without relying
+   on endorsements.
 
 ## What the probability means
 
-The model starts from a 2,051-participant snapshot, samples a 5–20% completion rate, applies
-an 88% eligibility/viability assumption, and produces a median of 221 eligible submissions
-(10th–90th percentile: 148–298). Devpost reports a much broader 5–33% registration-to-project
+The model starts from a 2,055-participant snapshot on 28 July 2026, samples a 5–20%
+completion rate, applies
+an 88% eligibility/viability assumption, and produces a median of 222 eligible submissions
+(10th–90th percentile: 149–298). Devpost reports a much broader 5–33% registration-to-project
 conversion range across its public hackathons, so the narrower range is an explicit modeling
 choice for this technical event—not an observed event conversion rate.
 
@@ -54,12 +57,12 @@ reproducibility and scenario ordering are tested.
 
 | Conditional outcome | Current evidence | Optimized evidence |
 |---|---:|---:|
-| Grand Prize | 2.1% | 15.1% |
-| Agents That Do Real Work category | 13.1% | 31.5% |
-| Honourable Mention | 11.0% | 18.9% |
-| Any award | 26.2% | 65.5% |
-| Median modeled rank | 12 | 5 |
-| 90th-percentile modeled rank | 28 | 14 |
+| Grand Prize | 7.9% | 17.5% |
+| Agents That Do Real Work category | 24.0% | 32.4% |
+| Honourable Mention | 17.2% | 19.1% |
+| Any award | 49.1% | 69.1% |
+| Median modeled rank | 7 | 4 |
+| 90th-percentile modeled rank | 19 | 13 |
 
 ## Judge score diagnosis
 
@@ -68,16 +71,18 @@ not a claim about future judges.
 
 | Criterion | Current | Optimized | Evidence that moves the score |
 |---|---:|---:|---|
-| Use of DataHub | 8.9 | 9.3 | official MCP, multi-hop lineage, typed properties, writeback, live rehearsal |
-| Technical Execution | 8.7 | 9.0 | deterministic compiler, stale-context rejection, idempotency, Decision Registry |
-| Originality | 8.6 | 8.9 | policy graph + organization graph + immutable decision graph |
-| Real-World Usefulness | 7.2 | 8.4 | external expert reviews, one design partner, quantified workflow baseline |
-| Submission Quality | 8.4 | 8.7 | one audited video, judge-first README, captured outputs, concise Devpost copy |
-| Equal-weight mean | 8.36 | 8.86 | OSS contribution remains a separate bonus signal |
+| Use of DataHub | 9.2 | 9.4 | official MCP, multi-hop lineage, typed properties, writeback, final-commit rehearsal |
+| Technical Execution | 9.1 | 9.3 | deterministic compiler, stale-context rejection, idempotency, PostgreSQL Control Plane |
+| Originality | 8.8 | 9.0 | policy graph + organization graph + immutable decision graph |
+| Real-World Usefulness | 7.5 | 7.8 | concrete owner/action workflow, revalidation queue, explicit deployment boundary |
+| Submission Quality | 8.7 | 9.0 | one audited video, cinematic live surface, Judge Guide, synchronized Devpost copy |
+| Equal-weight mean | 8.66 | 8.90 | OSS contribution remains a separate bonus signal |
 
 The current weakness is deliberately scored as usefulness, not engineering. Synthetic data is
 the right public-demo safety choice, but it cannot by itself prove buying urgency or workflow
-fit. The optimized case therefore depends on external evidence that does not yet exist.
+fit. The optimized hackathon case does not assume testimonials or design-partner reviews; it
+improves only evidence already under the entrant's control. Customer discovery remains a
+post-hackathon SaaS activity and is not represented as an entry requirement.
 
 ## Product decision: PolicyLineage Control Plane
 
@@ -167,11 +172,10 @@ wait until that baseline exists.
 ### Before the 10 August submission deadline
 
 - keep the audited YouTube demo as the sole PolicyLineage video;
-- merge and publish the tested Decision Registry;
-- preserve a green live DataHub rehearsal and full automated suite;
+- keep the tested Decision Registry and Control Plane synchronized across public surfaces;
+- refresh the green live DataHub rehearsal and full automated suite from the final commit;
 - request focused upstream review for the DataHub skill without overstating merge status;
-- run two to three structured expert walkthroughs and record only consented, attributable
-  findings; and
+- publish the criterion-by-criterion Judge Guide and evidence index; and
 - update Devpost only with behaviors linked to tests or captured sample output.
 
 ### First 30 days after submission

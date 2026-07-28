@@ -32,7 +32,7 @@
     "seed": 20260728
   },
   "limitations": [
-    "The submission gallery is not public, so competitor count, quality, and category mix are unobserved.",
+    "The completed eligible submission count, competitor quality, and category mix are unobserved.",
     "Judge scores are subjective and correlated; the normal score model is a simplifying assumption.",
     "Registrant counts are snapshots and are not completed eligible submissions.",
     "Use the result to compare evidence-building choices, not as a promised probability."
@@ -40,7 +40,8 @@
   "model": "conditional Monte Carlo decision model; not a calibrated forecast",
   "public_inputs": {
     "judging_source": "https://datahub.devpost.com/rules",
-    "registered_participants_snapshot": 2051,
+    "participant_snapshot_date": "2026-07-28",
+    "registered_participants_snapshot": 2055,
     "registration_to_submission_rate": {
       "distribution": "triangular",
       "high": 0.2,
@@ -53,46 +54,46 @@
   "results": [
     {
       "eligible_submissions": {
-        "median": 221,
-        "p10": 148,
-        "p90": 298
-      },
-      "probabilities": {
-        "any_prize": 0.2619,
-        "category_prize": 0.1313,
-        "grand_prize": 0.0211,
-        "honourable_mention": 0.1095
-      },
-      "rank": {
-        "median": 12,
-        "p90": 28
-      },
-      "scenario": {
-        "mean_score": 8.35,
-        "name": "current_evidence",
-        "rationale": "Strong DataHub depth, technical execution, originality, and submission quality; discounted for synthetic-only usefulness evidence and an unmerged OSS contribution."
-      }
-    },
-    {
-      "eligible_submissions": {
-        "median": 221,
+        "median": 222,
         "p10": 149,
         "p90": 298
       },
       "probabilities": {
-        "any_prize": 0.655,
-        "category_prize": 0.3153,
-        "grand_prize": 0.151,
-        "honourable_mention": 0.1888
+        "any_prize": 0.4914,
+        "category_prize": 0.2404,
+        "grand_prize": 0.0786,
+        "honourable_mention": 0.1724
       },
       "rank": {
-        "median": 5,
-        "p90": 14
+        "median": 7,
+        "p90": 19
       },
       "scenario": {
-        "mean_score": 8.85,
+        "mean_score": 8.65,
+        "name": "current_evidence",
+        "rationale": "Deep DataHub MCP read/write use, a green clean-room rehearsal, deterministic safety gates, the workspace Control Plane, and an audited submission; discounted for an unreviewed OSS contribution and synthetic-only public scenario."
+      }
+    },
+    {
+      "eligible_submissions": {
+        "median": 222,
+        "p10": 149,
+        "p90": 300
+      },
+      "probabilities": {
+        "any_prize": 0.6906,
+        "category_prize": 0.3244,
+        "grand_prize": 0.1754,
+        "honourable_mention": 0.1909
+      },
+      "rank": {
+        "median": 4,
+        "p90": 13
+      },
+      "scenario": {
+        "mean_score": 8.9,
         "name": "optimized_evidence",
-        "rationale": "Adds a visible decision registry, current upstream OSS contribution, and external design-partner evidence while preserving the audited submission narrative."
+        "rationale": "Synchronizes every submission claim with current proof, refreshes the clean-room live run, makes failure handling judge-visible, and earns maintainer feedback on the upstream OSS contribution without relying on endorsements."
       }
     }
   ]
