@@ -1,0 +1,63 @@
+{
+  "project": "PolicyLineage",
+  "version": "0.2.0",
+  "recorded_at": "2026-07-28",
+  "scope": "DataHub Agent Hackathon judge evidence index",
+  "external_endorsements_required": false,
+  "criteria": {
+    "use_of_datahub": {
+      "claim": "DataHub is the organization graph used for context, lineage evaluation, and governed writeback.",
+      "proof": [
+        "examples/live-datahub-evidence.json",
+        "src/policylineage/integrations/datahub_mcp.py",
+        "src/policylineage/integrations/writeback.py",
+        "https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/live-datahub.yml"
+      ]
+    },
+    "technical_execution": {
+      "claim": "Deterministic verdicts, incomplete-graph safety, digest-bound approval, stale-context rejection, idempotency, and workspace isolation are executable behaviors.",
+      "proof": [
+        "examples/evaluation-report.json",
+        "tests/test_engine.py",
+        "tests/test_writeback.py",
+        "tests/test_control_plane.py",
+        "tests/test_postgres_store.py"
+      ]
+    },
+    "originality": {
+      "claim": "The product composes policy, organization-lineage, and immutable decision graphs instead of rebuilding catalog search or lineage.",
+      "proof": [
+        "docs/product-thesis.md",
+        "docs/architecture.md",
+        "src/policylineage/domain.py",
+        "src/policylineage/engine.py"
+      ]
+    },
+    "real_world_usefulness": {
+      "claim": "The supported workflow turns a policy change into affected assets and owners, an inspectable verdict, a governed action plan, and a revalidatable decision record.",
+      "proof": [
+        "docs/demo-script.md",
+        "examples/decision-summary.json",
+        "src/policylineage/store.py",
+        "src/policylineage/static/fixtures/block.json",
+        "src/policylineage/static/fixtures/allow.json"
+      ],
+      "limitation": "Public organization and policy data are synthetic; this is not evidence of legal accuracy."
+    },
+    "submission_quality": {
+      "claim": "Judges can watch, run, inspect, and reproduce the claimed workflow without private credentials.",
+      "proof": [
+        "https://youtu.be/TLotmi5aCIM",
+        "https://tsuchiyatakahirolab.github.io/policylineage/",
+        "README.md",
+        "docs/submission-checklist.md",
+        "examples/"
+      ]
+    }
+  },
+  "open_source_bonus": {
+    "status": "open_for_upstream_review",
+    "url": "https://github.com/datahub-project/datahub-skills/pull/45",
+    "local_source": "oss/datahub-skills/skills/auditable-data-change"
+  }
+}

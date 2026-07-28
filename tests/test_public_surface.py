@@ -58,6 +58,7 @@ def test_motion_surface_preserves_reduced_motion_and_product_boundary() -> None:
     assert "Extraction proposes typed rules" in html
     assert "Tested code owns the verdict" in html
     assert "Exposure and evidence confidence are never collapsed" in html
+    assert "docs/judge-guide.md" in html
     assert "prefers-reduced-motion: reduce" in css
     assert "IntersectionObserver" in javascript
     assert "document.hidden" in javascript

@@ -20,6 +20,9 @@ Authoritative challenge page: <https://datahub.devpost.com/>
   <https://youtu.be/TLotmi5aCIM>.
 - [x] Sample decisions, evaluation output, MCP call plan, and live-integration evidence:
   [`examples/`](../examples/)
+- [x] Criterion-by-criterion Judge Guide and machine-readable evidence index:
+  [`judge-guide.md`](judge-guide.md) and
+  [`judge-evidence-index.json`](../examples/judge-evidence-index.json)
 
 ## Technical proof
 
@@ -27,7 +30,7 @@ Authoritative challenge page: <https://datahub.devpost.com/>
   <https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/ci.yml>
 - [x] Production Docker image builds, starts, and passes `/health` in public CI.
 - [x] Clean DataHub Core 1.6.0 plus official MCP closed-loop run is green:
-  <https://github.com/tsuchiyatakahirolab/policylineage/actions/runs/29904775513>
+  <https://github.com/tsuchiyatakahirolab/policylineage/actions/workflows/live-datahub.yml>
 - [x] Approved `add_tags`, `add_structured_properties`, and `save_document` mutations
   are verified by a post-write MCP read.
 - [x] Fourteen-case expert-designed synthetic regression benchmark is reproducible and its scope
@@ -36,6 +39,8 @@ Authoritative challenge page: <https://datahub.devpost.com/>
   <https://github.com/datahub-project/datahub-skills/pull/45>
 - [x] Decision Registry endpoints and UI are covered by executable lifecycle,
   status-filter, missing-record, and live-authentication tests.
+- [x] Control Plane workspace isolation, four roles, hashed/revocable keys, audit events,
+  durable revalidation, and PostgreSQL round trip are executable in CI.
 - [x] Conditional award scenario model is reproducible and explicitly labeled as
   non-calibrated: [`award-probability.json`](../examples/award-probability.json).
 

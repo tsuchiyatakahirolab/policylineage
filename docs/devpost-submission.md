@@ -11,7 +11,6 @@ From policy text to provable action across every dependent data and AI asset.
 ## Challenge categories
 
 - Primary: **Agents That Do Real Work**
-- Secondary: **Open / Wildcard**
 
 ## Inspiration
 
@@ -65,6 +64,9 @@ decision to `ALLOW` and supersedes the old evidence bundle.
   predicates, traverses cycles safely, and fails closed when the graph is incomplete.
 - A SQLite audit ledger reserves each digest once, records approvals and write results,
   links superseded decisions, and prevents blind mutation replay.
+- The authenticated Control Plane adds isolated workspaces, hashed and revocable API keys,
+  four least-privilege roles, attributable audit events, a durable revalidation queue, and
+  PostgreSQL persistence without weakening the approval boundary.
 - Read-only registry endpoints expose newest-first decision summaries and complete audit
   records without creating a second source of truth; DataHub remains the organization record.
 - Live DataHub routes require bearer authentication; the approver identity comes from
@@ -106,10 +108,12 @@ same as “no dependencies exist,” so an incomplete graph can never silently p
   tag plus structured-property verification.
 - Approval-bound, idempotent writeback with stale-context rejection.
 - Visible Decision Registry covering immutable bundles, approval state, and supersession.
+- Workspace Control Plane with `viewer`, `analyst`, `approver`, and `admin` roles,
+  PostgreSQL-backed isolation, attributable audit events, and durable revalidation jobs.
 - 14-case expert-designed synthetic regression benchmark with 1.00 verdict accuracy,
   affected-asset precision/recall, exception accuracy, replay stability, approval-gate
   rate, incomplete-graph safe routing, and identity-attribute invariance.
-- 50 executable tests pass with 84% Python coverage at this audited checkpoint.
+- 62 executable tests pass with 83% Python coverage at this audited checkpoint.
 - A validated reusable `auditable-data-change` Agent Skill submitted as upstream
   [DataHub Skills PR #45](https://github.com/datahub-project/datahub-skills/pull/45).
 
@@ -127,15 +131,16 @@ human review faster because reviewers can see what would falsify the result.
 
 ## What's next
 
-- Recruit design partners in regulated data/AI teams and research organizations.
-- Add event-driven invalidation, a PostgreSQL workspace ledger, OIDC/SSO, and approval roles.
+- Connect the durable revalidation queue to DataHub metadata-change events and production
+  schedulers.
+- Add enterprise OIDC/SAML, signed policy-pack distribution, and retention-policy controls.
 - Add expert-reviewed packs for AI training-data permissions, cross-border transfer,
   licensing, and research funding while retaining the deterministic enforcement boundary.
 
 ## Built with
 
-DataHub, DataHub MCP Server, DataHub Python SDK, FastAPI, Pydantic, SQLite, Python 3.12,
-HTML, CSS, JavaScript, pytest, Ruff, GitHub Actions, and uv.
+DataHub, DataHub MCP Server, DataHub Python SDK, FastAPI, Pydantic, SQLAlchemy, PostgreSQL,
+SQLite, Python 3.12, HTML, CSS, JavaScript, pytest, Ruff, GitHub Actions, and uv.
 
 ## Published submission links
 
@@ -145,3 +150,4 @@ HTML, CSS, JavaScript, pytest, Ruff, GitHub Actions, and uv.
 - Public video (2:44):
   <https://youtu.be/TLotmi5aCIM>
 - Upstream DataHub Skill PR: <https://github.com/datahub-project/datahub-skills/pull/45>
+- Judge Guide: <https://github.com/tsuchiyatakahirolab/policylineage/blob/main/docs/judge-guide.md>

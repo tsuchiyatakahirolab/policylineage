@@ -13,7 +13,8 @@ import random
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-PARTICIPANTS = 2_051
+PARTICIPANTS = 2_055
+PARTICIPANT_SNAPSHOT_DATE = "2026-07-28"
 ELIGIBILITY_RATE = 0.88
 SUBMISSION_RATE = (0.05, 0.12, 0.20)  # low, mode, high
 OUR_CATEGORY = "agents_that_do_real_work"
@@ -35,18 +36,20 @@ class Scenario:
 SCENARIOS = (
     Scenario(
         name="current_evidence",
-        mean_score=8.35,
+        mean_score=8.65,
         rationale=(
-            "Strong DataHub depth, technical execution, originality, and submission quality; "
-            "discounted for synthetic-only usefulness evidence and an unmerged OSS contribution."
+            "Deep DataHub MCP read/write use, a green clean-room rehearsal, deterministic safety "
+            "gates, the workspace Control Plane, and an audited submission; discounted for an "
+            "unreviewed OSS contribution and synthetic-only public scenario."
         ),
     ),
     Scenario(
         name="optimized_evidence",
-        mean_score=8.85,
+        mean_score=8.90,
         rationale=(
-            "Adds a visible decision registry, current upstream OSS contribution, and external "
-            "design-partner evidence while preserving the audited submission narrative."
+            "Synchronizes every submission claim with current proof, refreshes the clean-room live "
+            "run, makes failure handling judge-visible, and earns maintainer feedback on the "
+            "upstream OSS contribution without relying on endorsements."
         ),
     ),
 )
@@ -143,6 +146,7 @@ def build_report(*, iterations: int = 20_000, seed: int = 20_260_728) -> dict:
         "generated_with": {"iterations_per_scenario": iterations, "seed": seed},
         "public_inputs": {
             "registered_participants_snapshot": PARTICIPANTS,
+            "participant_snapshot_date": PARTICIPANT_SNAPSHOT_DATE,
             "registration_to_submission_rate": {
                 "distribution": "triangular",
                 "low": SUBMISSION_RATE[0],
@@ -173,8 +177,8 @@ def build_report(*, iterations: int = 20_000, seed: int = 20_260_728) -> dict:
         ],
         "limitations": [
             (
-                "The submission gallery is not public, so competitor count, quality, and "
-                "category mix are unobserved."
+                "The completed eligible submission count, competitor quality, and category mix "
+                "are unobserved."
             ),
             (
                 "Judge scores are subjective and correlated; the normal score model is a "
