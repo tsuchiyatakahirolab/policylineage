@@ -32,6 +32,7 @@ from policylineage.store import (
 )
 
 STATIC_DIR = Path(__file__).parent / "static"
+ASSETS_DIR = Path(__file__).parents[2] / "docs" / "assets"
 
 app = FastAPI(
     title="PolicyLineage",
@@ -39,6 +40,8 @@ app = FastAPI(
     description="Compile policy change into evidence-backed action across DataHub lineage.",
 )
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+if ASSETS_DIR.is_dir():
+    app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")
 
 
 class AnalyzeRequest(BaseModel):

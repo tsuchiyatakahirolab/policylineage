@@ -20,6 +20,7 @@ jobs:
       - run: uv sync --locked --all-extras
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      - run: node --check src/policylineage/static/app.js
       - run: uv run pytest --cov=policylineage --cov-report=term-missing
 
   container:

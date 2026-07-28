@@ -3,39 +3,184 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="PolicyLineage — the regulatory compiler for data and AI." />
-    <title>PolicyLineage — Evidence to action</title>
+    <meta name="description" content="PolicyLineage compiles policy evidence and DataHub lineage into deterministic, approval-gated action." />
+    <meta name="theme-color" content="#10241e" />
+    <link rel="canonical" href="https://tsuchiyatakahirolab.github.io/policylineage/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PolicyLineage — Every policy change becomes a provable action" />
+    <meta property="og:description" content="An evidence-first regulatory compiler for data and AI, built on DataHub lineage." />
+    <meta property="og:url" content="https://tsuchiyatakahirolab.github.io/policylineage/" />
+    <meta property="og:image" content="https://tsuchiyatakahirolab.github.io/policylineage/static/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PolicyLineage — Every policy change becomes a provable action" />
+    <meta name="twitter:description" content="Evidence-first policy decisions across live DataHub lineage." />
+    <meta name="twitter:image" content="https://tsuchiyatakahirolab.github.io/policylineage/static/og.png" />
+    <title>PolicyLineage — Every policy change becomes a provable action</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./static/styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#compiler">Skip to the working compiler</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
     <div class="shell">
-      <header>
-        <a class="brand" href="/" aria-label="PolicyLineage home">
+      <header class="site-header">
+        <a class="brand" href="#top" aria-label="PolicyLineage home">
           <span class="brand-mark">PL</span>
           <span>PolicyLineage</span>
         </a>
+        <nav aria-label="Primary navigation">
+          <a href="#system">System</a>
+          <a href="#film">Proof film</a>
+          <a href="#compiler">Live compiler</a>
+        </nav>
         <div class="header-meta">
           <span class="live-dot"></span>
           <span id="runtime-status">Loading context</span>
-          <span class="divider"></span>
-          Operation Kintsugi
         </div>
       </header>
 
       <main>
-        <section class="hero">
-          <div>
-            <p class="eyebrow">THE REGULATORY COMPILER FOR DATA + AI</p>
-            <h1>From policy text to<br /><span>provable action.</span></h1>
+        <section id="top" class="motion-hero">
+          <canvas id="motion-field" aria-hidden="true"></canvas>
+          <div class="hero-grid" aria-hidden="true"></div>
+          <div class="hero-topline">
+            <span>DataHub Agent Hackathon 2026</span>
+            <span>Operation Kintsugi / Synthetic</span>
           </div>
-          <p class="hero-copy">
-            PolicyLineage intersects policy evidence with your live DataHub graph,
-            finds every exposed asset, and prepares governed actions humans can approve.
-          </p>
+          <div class="hero-lockup" data-reveal>
+            <p class="eyebrow">THE REGULATORY COMPILER FOR DATA + AI</p>
+            <h1 aria-label="Every policy change becomes a provable action">
+              <span class="motion-word">Every policy change</span>
+              <span class="motion-word outline">becomes a</span>
+              <span class="motion-word accent">provable action.</span>
+            </h1>
+            <div class="hero-lower">
+              <p class="hero-copy">
+                PolicyLineage compiles primary-source evidence and live DataHub lineage into a
+                deterministic verdict, an approval gate, and a reusable audit trail.
+              </p>
+              <div class="hero-actions">
+                <a class="hero-button primary" href="#compiler">Run the compiler <span>↓</span></a>
+                <a class="hero-button" href="https://youtu.be/TLotmi5aCIM">Watch audited demo <span>↗</span></a>
+              </div>
+            </div>
+          </div>
+          <div class="hero-status-reel" aria-label="Synthetic decision sequence">
+            <div class="status-reel-track">
+              <span><b>01</b> POLICY OBSERVED</span>
+              <span><b>02</b> LINEAGE TRAVERSED</span>
+              <span class="danger"><b>03</b> BLOCK</span>
+              <span><b>04</b> HUMAN APPROVAL</span>
+              <span class="success"><b>05</b> ALLOW</span>
+              <span><b>01</b> POLICY OBSERVED</span>
+            </div>
+          </div>
+          <div class="hero-corner" aria-hidden="true">SCROLL TO TRACE<br />THE DECISION ↓</div>
         </section>
+
+        <section class="proof-strip" aria-label="Verified implementation proof" data-reveal>
+          <div><strong>8</strong><span>Live DataHub assets resolved</span></div>
+          <div><strong>7</strong><span>Lineage edges verified</span></div>
+          <div><strong>3</strong><span>Approved mutation tools</span></div>
+          <div><strong>SHA-256</strong><span>Digest-bound evidence bundle</span></div>
+        </section>
+
+        <section id="system" class="system-story">
+          <div class="story-copy" data-reveal>
+            <p class="eyebrow">ONE CLOSED LOOP / NO CHATBOT THEATER</p>
+            <h2>A policy does not name the dataset that must act.</h2>
+            <p>PolicyLineage turns that missing translation into an inspectable machine process. Every transition preserves source, scope, uncertainty, ownership, and approval.</p>
+            <div class="boundary-note">
+              <span>PROBABILISTIC</span>
+              <p>Extraction proposes typed rules.</p>
+              <span>DETERMINISTIC</span>
+              <p>Tested code owns the verdict.</p>
+            </div>
+          </div>
+          <div class="system-stage" data-motion-scene data-reveal>
+            <div class="stage-scan" aria-hidden="true"></div>
+            <article class="system-node policy-node">
+              <span>01 / PRIMARY SOURCE</span>
+              <strong>Atomic conditions</strong>
+              <small>restriction · exception · effective date</small>
+            </article>
+            <div class="system-route route-a" aria-hidden="true"><i></i></div>
+            <article class="system-node datahub-node">
+              <span>02 / DATAHUB GRAPH</span>
+              <strong>Observable dependency</strong>
+              <small>schema · lineage · owner · tag · assertion</small>
+            </article>
+            <div class="system-route route-b" aria-hidden="true"><i></i></div>
+            <article class="system-node verdict-node">
+              <span>03 / DETERMINISTIC GATE</span>
+              <strong class="block-word">BLOCK</strong>
+              <small>impact priority 100 / evidence coverage 84%</small>
+            </article>
+            <div class="system-route route-c" aria-hidden="true"><i></i></div>
+            <article class="system-node action-node">
+              <span>04 / HUMAN-GOVERNED ACTION</span>
+              <strong>Preview → approve → write back</strong>
+              <small>attributable · idempotent · revalidatable</small>
+            </article>
+          </div>
+        </section>
+
+        <section id="film" class="proof-film" data-reveal>
+          <div class="film-heading">
+            <div>
+              <p class="eyebrow">CAPTURED RUN / 02:44</p>
+              <h2>The proof moves because the system moves.</h2>
+            </div>
+            <p>Real compiler output, captured from the synthetic Operation Kintsugi scenario. No mock verdicts and no hidden legal conclusion.</p>
+          </div>
+          <div class="film-frame">
+            <video id="proof-video" muted loop playsinline preload="metadata" poster="./assets/02-block-decision.png">
+              <source src="./assets/policylineage-demo.mp4" type="video/mp4" />
+            </video>
+            <div class="film-hud">
+              <span><i></i> AUDITED DEMO</span>
+              <button id="video-toggle" type="button" aria-label="Play proof film">Play film</button>
+            </div>
+          </div>
+          <div class="frame-reel" aria-label="Captured product states">
+            <div class="frame-reel-track">
+              <figure><img src="./assets/01-hero.png" alt="PolicyLineage opening screen" loading="lazy" /><figcaption>01 / POLICY</figcaption></figure>
+              <figure><img src="./assets/02-block-decision.png" alt="BLOCK decision with impact metrics" loading="lazy" /><figcaption>02 / VERDICT</figcaption></figure>
+              <figure><img src="./assets/03-lineage-evidence.png" alt="DataHub lineage and evidence ledger" loading="lazy" /><figcaption>03 / LINEAGE</figcaption></figure>
+              <figure><img src="./assets/04-evidence-writeback.png" alt="Evidence and governed writeback plan" loading="lazy" /><figcaption>04 / APPROVAL</figcaption></figure>
+              <figure><img src="./assets/05-allow-superseded.png" alt="ALLOW decision superseding prior evidence" loading="lazy" /><figcaption>05 / REVALIDATE</figcaption></figure>
+              <figure aria-hidden="true"><img src="./assets/01-hero.png" alt="" loading="lazy" /><figcaption>01 / POLICY</figcaption></figure>
+              <figure aria-hidden="true"><img src="./assets/02-block-decision.png" alt="" loading="lazy" /><figcaption>02 / VERDICT</figcaption></figure>
+              <figure aria-hidden="true"><img src="./assets/03-lineage-evidence.png" alt="" loading="lazy" /><figcaption>03 / LINEAGE</figcaption></figure>
+            </div>
+          </div>
+        </section>
+
+        <section class="dual-index" data-reveal>
+          <div class="index-card exposure-card">
+            <span>OPERATIONAL SIGNAL</span>
+            <strong>100</strong>
+            <h3>Impact priority index</h3>
+            <p>How urgently observed dependencies require action.</p>
+          </div>
+          <div class="index-divider" aria-hidden="true"><span>≠</span></div>
+          <div class="index-card evidence-card">
+            <span>EVIDENTIARY SIGNAL</span>
+            <strong>84%</strong>
+            <h3>Evidence coverage index</h3>
+            <p>How completely the current record supports this decision.</p>
+          </div>
+          <p class="index-rule">Exposure and evidence confidence are never collapsed into one score.</p>
+        </section>
+
+        <section id="compiler" class="compiler-experience">
+          <div class="compiler-intro" data-reveal>
+            <p class="eyebrow">WORKING PRODUCT / ZERO-SECRETS REHEARSAL</p>
+            <h2>Do not take the claim on trust. Run it.</h2>
+            <p>The public mode compiles a synthetic policy pack against a deterministic DataHub-shaped graph. The authenticated Control Plane adds workspaces, roles, audit events, and PostgreSQL persistence.</p>
+          </div>
 
         <section class="workspace">
           <aside class="policy-panel panel">
@@ -184,6 +329,21 @@
               </div>
             </div>
           </section>
+        </section>
+        </section>
+
+        <section class="control-plane-cta" data-reveal>
+          <div>
+            <p class="eyebrow">POLICYLINEAGE CONTROL PLANE / v0.2.0</p>
+            <h2>One decision graph.<br />Every responsible operator.</h2>
+          </div>
+          <div class="control-plane-copy">
+            <p>Workspace isolation, least-privilege API keys, PostgreSQL persistence, attributable audit events, and durable revalidation turn the demo into an operational SaaS foundation.</p>
+            <div class="cta-links">
+              <a href="https://github.com/tsuchiyatakahirolab/policylineage">Inspect the Apache-2.0 code <span>↗</span></a>
+              <a href="https://github.com/tsuchiyatakahirolab/policylineage/blob/main/docs/control-plane.md">Read the Control Plane guide <span>↗</span></a>
+            </div>
+          </div>
         </section>
       </main>
 

@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir uv==0.8.22
 
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src ./src
+COPY docs/assets ./docs/assets
 
 RUN uv sync --locked --no-dev
 
