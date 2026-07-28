@@ -86,6 +86,21 @@ complete audit record at `GET /api/decisions/{decision_id}`. Each record keeps t
 bundle, original analysis context, attributable approval/writeback state, and supersession
 link together. These read-only endpoints use the same bearer guard as live DataHub access.
 
+## Control Plane
+
+PolicyLineage now includes an authenticated, PostgreSQL-ready Control Plane for the SaaS path:
+
+- isolated workspaces with hashed, revocable API keys and four least-privilege roles;
+- searchable decision records, immutable evidence bundles, and attributable audit events;
+- a durable revalidation queue that detects changed policy/catalog evidence and links superseding
+  decisions; and
+- the existing preview, human-approval, digest, and idempotency gates around every catalog mutation.
+
+The anonymous synthetic hackathon rehearsal remains the default. Enable the tenant-aware service with
+`POLICYLINEAGE_CONTROL_PLANE_ENABLED=true` and a bootstrap secret. See the
+[Control Plane deployment and API guide](docs/control-plane.md), including the separate PostgreSQL
+Render Blueprint.
+
 **[Watch the 2:44 audited demo on YouTube](https://youtu.be/TLotmi5aCIM)**
 or follow the exact [recording script](docs/video-production.md).
 
@@ -148,7 +163,7 @@ src/policylineage/
 ├── engine.py       # deterministic rule + required-path evaluation and traversal
 ├── evaluation.py   # reproducible expert-designed gold-set benchmark
 ├── policy_parser.py # auditable policy-text to typed-rule boundary
-├── store.py        # durable decision and idempotency ledger
+├── store.py        # workspace, decision, audit, queue, and idempotency persistence
 ├── integrations/   # DataHub seed, MCP client, context collector, writeback gate
 └── static/         # no-build interactive demo UI
 tests/              # executable behavioral claims

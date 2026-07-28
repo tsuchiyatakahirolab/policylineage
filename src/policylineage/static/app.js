@@ -37,41 +37,104 @@ function renderRegistry(records) {
 }
 
 async function refreshRegistry() {
+  const query = $("#registry-search").value.trim().toLowerCase();
   if (staticMode) {
-    renderRegistry(sessionRecords);
+    renderRegistry(sessionRecords.filter((record) => !query || (
+      `${record.id} ${record.policy_title} ${record.status}`.toLowerCase().includes(query)
+    )));
     return;
   }
-  const response = await fetch("/api/decisions?limit=8", { headers: apiHeaders() });
+  const params = new URLSearchParams({ limit: "8" });
+  if (query) params.set("query", query);
+  const response = await fetch(`/api/decisions?${params}`, { headers: apiHeaders() });
   if (!response.ok) return;
   renderRegistry((await response.json()).decisions);
 }
 
-async function loadDemo() {
-  const [response, statusResponse] = await Promise.allSettled([
-    fetch("/api/demo"),
-    fetch("/api/status"),
+function renderApiKeys(keys) {
+  $("#api-key-list").innerHTML = keys.map((key) => `
+    <div class="api-key-row">
+      <span>${escapeHtml(key.label)} · ${escapeHtml(key.prefix)}</span>
+      <span>${escapeHtml(key.role)}</span>
+      <span>${key.revoked_at ? "REVOKED" : "ACTIVE"}</span>
+      ${key.revoked_at ? "<span></span>" : `<button data-key-id="${escapeHtml(key.id)}">Revoke</button>`}
+    </div>
+  `).join("");
+}
+
+async function refreshApiKeys(role) {
+  const adminPanel = $("#api-key-admin");
+  adminPanel.classList.toggle("hidden", role !== "admin");
+  if (role !== "admin") return;
+  const response = await fetch("/api/control-plane/api-keys", { headers: apiHeaders() });
+  if (!response.ok) return;
+  renderApiKeys((await response.json()).api_keys);
+}
+
+async function refreshControlPlane() {
+  if (staticMode || !runtimeConfig.control_plane_enabled) return;
+  const [workspaceResponse, eventsResponse] = await Promise.all([
+    fetch("/api/control-plane/workspace", { headers: apiHeaders() }),
+    fetch("/api/control-plane/events?limit=8", { headers: apiHeaders() }),
   ]);
-  if (response.status === "fulfilled" && response.value.ok) {
-    payload = await response.value.json();
-    if (statusResponse.status === "fulfilled" && statusResponse.value.ok) {
-      runtimeConfig = await statusResponse.value.json();
+  if (workspaceResponse.ok) {
+    const context = await workspaceResponse.json();
+    $("#workspace-name").textContent = context.workspace.name;
+    $("#workspace-principal").textContent = `${context.workspace.id} · ${context.principal.role} · ${context.principal.actor}`;
+    await refreshApiKeys(context.principal.role);
+  }
+  if (eventsResponse.ok) {
+    const events = (await eventsResponse.json()).events;
+    $("#audit-events").innerHTML = events.length ? events.map((event) => `
+      <div class="audit-event">
+        <strong>${escapeHtml(event.action)}</strong>
+        <span>${escapeHtml(event.actor)} · ${escapeHtml(event.target_id)}</span>
+      </div>
+    `).join("") : '<p class="control-plane-meta">No workspace events yet.</p>';
+  }
+}
+
+async function loadDemo() {
+  let apiAvailable = false;
+  try {
+    const statusResponse = await fetch("/api/status");
+    if (statusResponse.ok) {
+      runtimeConfig = await statusResponse.json();
+      apiAvailable = true;
     }
+  } catch (_error) {
+    apiAvailable = false;
+  }
+
+  let response;
+  if (apiAvailable) {
+    response = await fetch("/api/demo", { headers: apiHeaders() });
+  }
+  if (response?.ok) {
+    payload = await response.json();
   } else {
-    staticMode = true;
+    staticMode = !apiAvailable;
     const fallback = await fetch("./static/fixtures/block.json");
     if (!fallback.ok) throw new Error("Could not load the demo scenario");
     payload = await fallback.json();
   }
   $("#policy-text").value = payload.scenario.policy_text;
   $("#disclaimer").textContent = payload.scenario.disclaimer;
-  $("#live-auth").classList.toggle("hidden", runtimeConfig.catalog_mode !== "datahub");
+  $("#live-auth").classList.toggle(
+    "hidden",
+    runtimeConfig.catalog_mode !== "datahub" && !runtimeConfig.control_plane_enabled,
+  );
   $("#live-approval").classList.toggle("hidden", !runtimeConfig.writeback_enabled);
+  $("#control-plane-panel").classList.toggle(
+    "hidden",
+    !runtimeConfig.control_plane_enabled,
+  );
   updateRuntimeStatus();
 }
 
 function apiHeaders() {
   const headers = { "Content-Type": "application/json" };
-  if (runtimeConfig.catalog_mode === "datahub") {
+  if (runtimeConfig.catalog_mode === "datahub" || runtimeConfig.control_plane_enabled) {
     headers.Authorization = `Bearer ${$("#api-token").value}`;
   }
   return headers;
@@ -80,7 +143,9 @@ function apiHeaders() {
 function updateRuntimeStatus() {
   const source = payload?.runtime?.catalog_source ?? "unknown";
   const complete = payload?.runtime?.graph_complete;
-  $("#runtime-status").textContent = source === "datahub-mcp"
+  $("#runtime-status").textContent = runtimeConfig.control_plane_enabled
+    ? `Control Plane / ${runtimeConfig.database_backend}`
+    : source === "datahub-mcp"
     ? `DataHub MCP ${complete ? "verified" : "partial"}`
     : staticMode ? "Static verified rehearsal" : "Demo context loaded";
 }
@@ -180,6 +245,7 @@ $("#analyze-button").addEventListener("click", async () => {
     updateRuntimeStatus();
     renderDecision();
     await refreshRegistry();
+    await refreshControlPlane();
     $("#decision-state").classList.remove("hidden");
     $("#details").classList.remove("hidden");
     $("#details").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -224,6 +290,7 @@ $("#approval-button").addEventListener("click", async (event) => {
     button.classList.add("approved");
     $("#approval-message").textContent = result.message ?? "Governed action completed.";
     await refreshRegistry();
+    await refreshControlPlane();
   } catch (error) {
     button.disabled = false;
     button.textContent = "Retry responsible-officer approval";
@@ -258,6 +325,7 @@ $("#remediation-button").addEventListener("click", async (event) => {
     }
     renderDecision();
     await refreshRegistry();
+    await refreshControlPlane();
     $("#revalidation-message").textContent = `${result.revalidation.status_transition} · prior evidence bundle superseded`;
     $("#approval-button").disabled = false;
     $("#approval-button").classList.remove("approved");
@@ -285,6 +353,91 @@ $("#download-button").addEventListener("click", () => {
   link.download = `${payload.decision.id}-evidence-bundle.json`;
   link.click();
   URL.revokeObjectURL(url);
+});
+
+$("#registry-refresh").addEventListener("click", async () => {
+  await refreshRegistry();
+  await refreshControlPlane();
+});
+
+$("#registry-search").addEventListener("input", () => {
+  refreshRegistry().catch(() => {});
+});
+
+$("#api-token").addEventListener("change", async () => {
+  await refreshRegistry();
+  await refreshControlPlane();
+});
+
+$("#api-key-create-button").addEventListener("click", async () => {
+  const label = $("#api-key-label").value.trim();
+  const message = $("#api-key-secret");
+  if (label.length < 2) {
+    message.textContent = "Enter a label with at least two characters.";
+    return;
+  }
+  const response = await fetch("/api/control-plane/api-keys", {
+    method: "POST",
+    headers: apiHeaders(),
+    body: JSON.stringify({ label, role: $("#api-key-role").value }),
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    message.textContent = result.detail ?? "Key creation failed.";
+    return;
+  }
+  message.textContent = `Copy now — this secret is shown once: ${result.token}`;
+  $("#api-key-label").value = "";
+  await refreshApiKeys("admin");
+  await refreshControlPlane();
+});
+
+$("#api-key-list").addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-key-id]");
+  if (!button) return;
+  const response = await fetch(`/api/control-plane/api-keys/${button.dataset.keyId}`, {
+    method: "DELETE",
+    headers: apiHeaders(),
+  });
+  const result = await response.json();
+  $("#api-key-secret").textContent = response.ok
+    ? `Revoked ${result.id}.`
+    : result.detail ?? "Key revocation failed.";
+  await refreshApiKeys("admin");
+  await refreshControlPlane();
+});
+
+$("#revalidate-button").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  $("#revalidation-job-message").textContent = "Queueing a digest-bound revalidation…";
+  try {
+    const queuedResponse = await fetch(
+      `/api/decisions/${payload.decision.id}/revalidation-jobs`,
+      {
+        method: "POST",
+        headers: apiHeaders(),
+        body: JSON.stringify({
+          reason: "Responsible operator requested a current-context check",
+        }),
+      },
+    );
+    const queued = await queuedResponse.json();
+    if (!queuedResponse.ok) throw new Error(queued.detail ?? "Could not queue revalidation");
+    const runResponse = await fetch(`/api/revalidation-jobs/${queued.id}/run`, {
+      method: "POST",
+      headers: apiHeaders(),
+    });
+    const completed = await runResponse.json();
+    if (!runResponse.ok) throw new Error(completed.detail ?? "Revalidation failed");
+    $("#revalidation-job-message").textContent = `${completed.result.outcome} · ${completed.id} · attempt ${completed.attempts}`;
+    await refreshRegistry();
+    await refreshControlPlane();
+  } catch (error) {
+    $("#revalidation-job-message").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
 });
 
 loadDemo().catch((error) => {

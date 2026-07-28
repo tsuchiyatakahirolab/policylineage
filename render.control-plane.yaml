@@ -1,0 +1,29 @@
+databases:
+  - name: policylineage-control-plane-db
+    plan: free
+    databaseName: policylineage
+    user: policylineage
+
+services:
+  - type: web
+    name: policylineage-control-plane
+    runtime: python
+    plan: free
+    buildCommand: pip install uv==0.8.22 && uv sync --locked --no-dev
+    startCommand: uv run uvicorn policylineage.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /ready
+    envVars:
+      - key: POLICYLINEAGE_CATALOG_MODE
+        value: demo
+      - key: POLICYLINEAGE_CONTROL_PLANE_ENABLED
+        value: "true"
+      - key: POLICYLINEAGE_CONTROL_PLANE_ADMIN_SECRET
+        generateValue: true
+      - key: POLICYLINEAGE_DATABASE_URL
+        fromDatabase:
+          name: policylineage-control-plane-db
+          property: connectionString
+      - key: POLICYLINEAGE_WRITEBACK_ENABLED
+        value: "false"
+      - key: PYTHON_VERSION
+        value: 3.12.8
